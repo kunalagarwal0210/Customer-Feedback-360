@@ -1,0 +1,270 @@
+/* ============================================================================
+   Design tokens — extracted verbatim from the project UI layer.
+   All values are the exact hexes/units found in source (globals.css,
+   dashboard.css, component files). Light = :root. Dark applies on
+   [data-theme="dark"] OR when the OS prefers dark and the viewer hasn't
+   explicitly chosen light.
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Typography ---- */
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* ---- Surfaces & borders ---- */
+  --bg: #F7F5FC;
+  --surface: #FFFFFF;
+  --surface-2: #FBF9FF;
+  --surface-3: #FCFAFF;
+  --surface-4: #F3EFFA;
+  --surface-5: #F1ECF6;
+  --surface-6: #F0EAF9;
+  --surface-7: #EEE7FC;
+  --surface-8: #EDE7FB;
+  --surface-9: #E8E1F2;
+  --surface-hover: #F6F1FF;
+  --grid: #EFE8FA;
+  --border-soft: #EDE6F5;
+  --border-2: #E7DEF6;
+  --border: #E4DAF5;
+  --border-3: #E3DAF3;
+  --border-strong: #D9CDEA;
+
+  /* ---- Accent (primary) family ---- */
+  --accent: #623BD4;
+  --accent-2: #6138C9;
+  --accent-hover: #4F2CB6;
+  --accent-outline: #5D37CA;
+  --accent-deep: #43229A;
+  --accent-deeper: #4C2985;
+  --accent-border: #8D72CF;
+  --accent-disabled: #51447A;
+  --on-accent: #FFFFFF;
+
+  /* ---- Ink / primary text ---- */
+  --ink: #211732;
+  --ink-2: #2B2236;
+  --ink-3: #2A2038;
+  --ink-4: #2F2440;
+  --ink-soft: #3F3350;
+  --ink-muted: #4B3D5C;
+
+  /* ---- Muted / secondary text ---- */
+  --muted: #625770;
+  --muted-strong: #51435F;
+  --muted-2: #6B5F7A;
+  --muted-3: #7A6E8A;
+  --muted-4: #8A7CA0;
+  --muted-5: #9A8FAA;
+  --muted-6: #857A94;
+  --muted-7: #53465F;
+  --muted-8: #5D516F;
+
+  /* ---- Sentiment / mood scale (1 -> 5): face + ink + soft ---- */
+  --s1-face: #FFA5B4; --s1-ink: #642535; --s1-soft: #FFF0F2;
+  --s2-face: #FFC192; --s2-ink: #693617; --s2-soft: #FFF3EA;
+  --s3-face: #FFDE80; --s3-ink: #5F4611; --s3-soft: #FFF8DF;
+  --s4-face: #C8EBAB; --s4-ink: #30532A; --s4-soft: #EFF8E8;
+  --s5-face: #CDB5FF; --s5-ink: #4C2985; --s5-soft: #F2EBFF;
+
+  /* ---- Semantic ---- */
+  --good-ink: #30612E; --good-soft: #E3F4DF; --good-soft-2: #E8F6E4;
+  --warn-ink: #9A3412; --warn-soft: #FDF3EE;
+
+  /* ---- Shadows / veils (carry their own alpha) ---- */
+  --card-shadow: #4C2A7948;                 /* 8-digit hex = ~28% alpha */
+  --menu-shadow: rgba(76, 47, 110, 0.45);
+  --hero-veil: rgba(255, 255, 255, 0.18);
+
+  /* ---- Brand sign-in panel (fixed in BOTH themes) ---- */
+  --panel: #4F2CB6;
+  --panel-ink: #FFFFFF;
+  --panel-veil: rgba(255, 255, 255, 0.18);
+
+  /* ---- Composed shadow + background recipes ---- */
+  --shadow-card: 0 22px 64px -31px var(--card-shadow);
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 13px;
+  --radius-xl: 16px;
+  --radius-2xl: 26px;
+  --radius-pill: 999px;
+  --page-radial: radial-gradient(ellipse at 50% 46%, var(--surface-7) 0%, var(--bg) 69%);
+  --panel-radial: radial-gradient(ellipse at 18% 8%, var(--panel-veil) 0%, transparent 52%);
+}
+
+/* ---- Celestial / deep-space sub-theme (fixed, both modes) ---- */
+:root {
+  --cel-space: #060818;
+  --cel-space-2: #0b0d24;
+  --cel-star: #ffffff;
+  --cel-nebula-a: #7a3fd8;   /* violet */
+  --cel-nebula-b: #0e8f8c;   /* teal   */
+  --cel-nebula-c: #b0432f;   /* ember  */
+  --cel-glow: #c78bff;       /* lilac highlight */
+  --cel-teal: #3fc9c0;       /* ring / progress */
+  --cel-text: #ffffff;
+  --cel-text-dim: #b6b3c4;
+}
+
+/* ============================================================================
+   DARK THEME
+   ============================================================================ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #140E22;
+  --surface: #1D1530;
+  --surface-2: #241A3B;
+  --surface-3: #221834;
+  --surface-4: #241A3B;
+  --surface-5: #241A3B;
+  --surface-6: #241A3B;
+  --surface-7: #2A2047;
+  --surface-8: #2A2047;
+  --surface-9: #2A2043;
+  --surface-hover: #2A2043;
+  --grid: #2A2043;
+  --border-soft: #332646;
+  --border-2: #3A2C50;
+  --border: #332646;
+  --border-3: #332646;
+  --border-strong: #3D2F55;
+
+  --accent: #B9A2FF;
+  --accent-2: #B9A2FF;
+  --accent-hover: #CBB8FF;
+  --accent-outline: #B9A2FF;
+  --accent-deep: #CBB8FF;
+  --accent-deeper: #CBB8FF;
+  --accent-border: #6B5A9E;
+  --accent-disabled: #46396E;
+  --on-accent: #140E22;
+
+  --ink: #F1ECFA;
+  --ink-2: #F1ECFA;
+  --ink-3: #F1ECFA;
+  --ink-4: #ECE4FA;
+  --ink-soft: #DCD2EC;
+  --ink-muted: #C8BBDD;
+
+  --muted: #A99CC0;
+  --muted-strong: #B4A6CC;
+  --muted-2: #A99CC0;
+  --muted-3: #9A8CB4;
+  --muted-4: #9385AD;
+  --muted-5: #897BA4;
+  --muted-6: #9183AB;
+  --muted-7: #B0A2C8;
+  --muted-8: #A99CC0;
+
+  --s1-face: #E24A5C; --s1-ink: #FFFFFF; --s1-soft: color-mix(in srgb, var(--s1-face) 30%, transparent);
+  --s2-face: #E07C30; --s2-ink: #FFFFFF; --s2-soft: color-mix(in srgb, var(--s2-face) 30%, transparent);
+  --s3-face: #BC8E1B; --s3-ink: #FFFFFF; --s3-soft: color-mix(in srgb, var(--s3-face) 30%, transparent);
+  --s4-face: #2FA850; --s4-ink: #FFFFFF; --s4-soft: color-mix(in srgb, var(--s4-face) 30%, transparent);
+  --s5-face: #8E6CEC; --s5-ink: #FFFFFF; --s5-soft: color-mix(in srgb, var(--s5-face) 30%, transparent);
+
+  --good-ink: #8FDCAC; --good-soft: #19301C; --good-soft-2: #1E3327;
+  --warn-ink: #E7A95E; --warn-soft: #3A2414;
+
+  --card-shadow: #00000073;                 /* ~45% alpha */
+  --menu-shadow: rgba(0, 0, 0, 0.6);
+  --hero-veil: rgba(255, 255, 255, 0.12);
+
+  /* --panel / --panel-ink / --panel-veil intentionally NOT re-defined:
+     the brand panel stays deep violet with white text in both themes. */
+}
+
+/* First visit, no saved choice: follow the OS unless the viewer picked light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #140E22;
+    --surface: #1D1530;
+    --surface-2: #241A3B;
+    --surface-3: #221834;
+    --surface-4: #241A3B;
+    --surface-5: #241A3B;
+    --surface-6: #241A3B;
+    --surface-7: #2A2047;
+    --surface-8: #2A2047;
+    --surface-9: #2A2043;
+    --surface-hover: #2A2043;
+    --grid: #2A2043;
+    --border-soft: #332646;
+    --border-2: #3A2C50;
+    --border: #332646;
+    --border-3: #332646;
+    --border-strong: #3D2F55;
+
+    --accent: #B9A2FF;
+    --accent-2: #B9A2FF;
+    --accent-hover: #CBB8FF;
+    --accent-outline: #B9A2FF;
+    --accent-deep: #CBB8FF;
+    --accent-deeper: #CBB8FF;
+    --accent-border: #6B5A9E;
+    --accent-disabled: #46396E;
+    --on-accent: #140E22;
+
+    --ink: #F1ECFA;
+    --ink-2: #F1ECFA;
+    --ink-3: #F1ECFA;
+    --ink-4: #ECE4FA;
+    --ink-soft: #DCD2EC;
+    --ink-muted: #C8BBDD;
+
+    --muted: #A99CC0;
+    --muted-strong: #B4A6CC;
+    --muted-2: #A99CC0;
+    --muted-3: #9A8CB4;
+    --muted-4: #9385AD;
+    --muted-5: #897BA4;
+    --muted-6: #9183AB;
+    --muted-7: #B0A2C8;
+    --muted-8: #A99CC0;
+
+    --s1-face: #E24A5C; --s1-ink: #FFFFFF; --s1-soft: color-mix(in srgb, var(--s1-face) 30%, transparent);
+    --s2-face: #E07C30; --s2-ink: #FFFFFF; --s2-soft: color-mix(in srgb, var(--s2-face) 30%, transparent);
+    --s3-face: #BC8E1B; --s3-ink: #FFFFFF; --s3-soft: color-mix(in srgb, var(--s3-face) 30%, transparent);
+    --s4-face: #2FA850; --s4-ink: #FFFFFF; --s4-soft: color-mix(in srgb, var(--s4-face) 30%, transparent);
+    --s5-face: #8E6CEC; --s5-ink: #FFFFFF; --s5-soft: color-mix(in srgb, var(--s5-face) 30%, transparent);
+
+    --good-ink: #8FDCAC; --good-soft: #19301C; --good-soft-2: #1E3327;
+    --warn-ink: #E7A95E; --warn-soft: #3A2414;
+
+    --card-shadow: #00000073;
+    --menu-shadow: rgba(0, 0, 0, 0.6);
+    --hero-veil: rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* ============================================================================
+   Base + motion library (durations/easings are exact).
+   ============================================================================ */
+body { font-family: var(--font-sans); }
+
+@keyframes float   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.57; } }
+@keyframes arrive  { from { transform: translateY(8px); } to { transform: translateY(0); } }
+@keyframes pop     { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.16) rotate(-5deg); } }
+
+@keyframes fp-route-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.fp-route-enter { animation: fp-route-enter 190ms ease-out both; }
+
+/* Celestial motion */
+@keyframes cel-twinkle { 0%, 100% { opacity: var(--cel-star-o, 0.9); } 50% { opacity: 0.2; } }
+@keyframes cel-drift   { 0%, 100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(2.5%,-2%,0) scale(1.08); } }
+@keyframes cel-ring-spin { to { transform: rotate(360deg); } }
+@keyframes cel-bob     { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+.cel-twinkle   { animation: cel-twinkle var(--cel-dur, 4s) ease-in-out var(--cel-delay, 0s) infinite; }
+.cel-drift     { animation: cel-drift 26s ease-in-out infinite; }
+.cel-ring-spin { animation: cel-ring-spin 3.2s linear infinite; }
+.cel-bob       { animation: cel-bob 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-route-enter, .cel-twinkle, .cel-drift, .cel-ring-spin, .cel-bob { animation: none !important; }
+}
