@@ -43,6 +43,18 @@ the sole specification or assume all v2 requirements are implemented in it.
   the probe simulation has a two-probe cap.
 - Updated `AGENTS.md` and the domain guide to point to the v2 PRD. The original
   design tokens, preview and v1 PDF remain in the folder.
+- **17 Dec reconciliation pass (branch `feat/v2-prototype-reconciliation`)** completed
+  handoff next-work items 1–3: reconciled the prototype's case flow and remaining v1
+  wording/behaviour to v2, and produced
+  [`docs/v2-requirement-reconciliation.md`](v2-requirement-reconciliation.md). Prototype
+  changes: case states → Open/In progress/Closed with separate acknowledgement, required
+  closure action+date and reopen; case triggers limited to overall NPS 0–6 / CSAT 1–2
+  (combined), theme/keyword/sentiment auto-triggers removed; consent-to-contact restriction
+  removed; NPS/CSAT made optional at launch; custom theme-linked questions corrected to feed
+  the theme average; client-type restricted to Group company; theme bars show distinct
+  respondent counts; a scope-aware respondent-level drawer added. Verified by script syntax
+  check and a headless DOM run (all routes × 3 roles, case transitions, metric rules); **live
+  browser verification was NOT run** — see Next work item 4.
 
 ## Product decisions to preserve
 
@@ -77,20 +89,23 @@ the sole specification or assume all v2 requirements are implemented in it.
 
 ## Next work
 
-1. Perform the unfinished prototype pass against the complete v2 PRD. Inspect
-   every screen and flow, not only the dashboard. In particular, reconcile the
+1. ~~Perform the unfinished prototype pass against the complete v2 PRD… reconcile the
    case inbox/detail status flow with **Open → In progress → Closed**, separate
-   acknowledgement, required closure outcome/date, and reopening.
-2. Check remaining v1 wording and behaviour throughout the prototype: consent
-   restrictions, old confidentiality claims, small-sample suppression and
-   comparisons, theme-score formatting and counts, internal-only audience,
-   optional NPS/CSAT, per-response case creation, the survey-wide probe cap,
-   and link/partial-response behaviour. Verify respondent-level navigation and
-   access scope. Treat this list as a starting point, not a complete defect list.
-3. Review and reconcile affected v1 requirement IDs and acceptance criteria
-   against v2 before implementation tickets are written. The historical
-   appendix contains superseded material and is not an updated ID-by-ID catalogue.
-4. Verify prototype changes in a browser, including relevant interactions,
+   acknowledgement, required closure outcome/date, and reopening.~~ **Done 17 Dec**
+   (branch `feat/v2-prototype-reconciliation`).
+2. ~~Check remaining v1 wording and behaviour throughout the prototype: consent
+   restrictions, confidentiality claims, small-sample suppression/comparisons,
+   theme-score formatting/counts, internal-only audience, optional NPS/CSAT,
+   per-response case creation, survey-wide probe cap, link/partial-response
+   behaviour, respondent-level navigation and access scope.~~ **Done 17 Dec.**
+   Treat the reconciliation doc's defect list as thorough but not exhaustive — a
+   fresh screen-by-screen review in a browser is still worthwhile.
+3. ~~Review and reconcile affected v1 requirement IDs and acceptance criteria
+   against v2 before implementation tickets are written.~~ **Done 17 Dec** —
+   see [`docs/v2-requirement-reconciliation.md`](v2-requirement-reconciliation.md).
+   Still TODO before tickets: re-cite the prototype's illustrative inline
+   requirement IDs precisely, and reconcile the remaining non-affected v1 IDs.
+4. **(Pending — not yet done.)** Verify prototype changes in a browser, including relevant interactions,
    desktop and mobile layouts, keyboard use and both themes. Be explicit about
    which capabilities remain mock-only or have not been verified.
 5. When implementation is requested, follow the local workflow documents,
