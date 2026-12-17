@@ -648,7 +648,7 @@ main{flex:1;min-width:0;padding:30px 40px 140px}
 .log code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:4px 6px;display:block;margin-top:4px;white-space:pre-wrap;color:var(--ink-soft)}
 
 /* case board */
-.board{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:12px;overflow-x:auto;align-items:start}
+.board{display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:12px;overflow-x:auto;align-items:start}
 .col{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:12px;min-height:200px}
 .col h4{margin:2px 4px 10px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
 .kcard{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:11px 12px;margin-bottom:9px;cursor:pointer;transition:border-color .15s}
@@ -978,18 +978,18 @@ const SEGMENTS = [
 /* ---------- cases ---------- */
 function mkDate(d,h){return new Date(2026,11,d,h||10,0)}
 const CASES = [
-  {id:'C-0917',status:'In progress',trigger:'NPS 4',theme:'TIM',acc:'GB',eng:'VM',contact:null,desig:'Head – Procurement',owner:'Rohit Desai',created:mkDate(2,11),consent:true,prio:'High',text:'Vendor master changes take a week. It should be 48 hours.',probe:{q:'Which requests slip most often, and what does the delay hold up on your side?',a:'Payments to new vendors get held up, and our plant teams chase us.'},rc:'Timeliness / TAT › Hand-offs',ca:'Dedicated vendor-master queue',pa:'48-hour SLA added to service catalogue',log:[{t:mkDate(2,11),x:'Case created automatically (rule: NPS ≤ 6)'},{t:mkDate(2,15),x:'Acknowledged by Rohit Desai'},{t:mkDate(3,12),x:'Call with client — agreed 48 h target'}]},
-  {id:'C-0921',status:'New',trigger:'CSAT 2',theme:'TIM',acc:'GB',eng:'AP',desig:'Finance Controller',owner:'Rohit Desai',created:mkDate(15,17),consent:true,prio:'High',text:'Month-end tickets always slip; our close moves by a day or two.',probe:{q:'Which requests slip most often, and what does the delay hold up on your side?',a:'GR/IR clearing and vendor invoices. Our close gets delayed by 1–2 days.'},log:[{t:mkDate(15,17),x:'Case created automatically (rule: CSAT ≤ 2)'}]},
-  {id:'C-0919',status:'Acknowledged',trigger:'NPS 5',theme:'COM',acc:'GD',eng:'R2R',desig:'CFO',owner:'Rohit Desai',created:mkDate(9,10),consent:false,prio:'Medium',text:'Status updates are irregular during close; we chase for information.',log:[{t:mkDate(9,10),x:'Case created automatically (rule: NPS ≤ 6)'},{t:mkDate(10,9),x:'Acknowledged by Rohit Desai'}]},
-  {id:'C-0914',status:'Awaiting client',trigger:'NPS 3',theme:'QUA',acc:'GB',eng:'AP',desig:'Plant Finance Head',owner:'Rohit Desai',created:mkDate(1,9),consent:true,prio:'High',text:'GST credit mismatches keep recurring in invoices.',log:[{t:mkDate(1,9),x:'Case created automatically (rule: NPS ≤ 6)'},{t:mkDate(1,16),x:'Acknowledged'},{t:mkDate(4,12),x:'Fix shared; awaiting client confirmation'}]},
-  {id:'C-0908',status:'Resolved',trigger:'CSAT 2',theme:'RES',acc:'GA',eng:'SAP',desig:'IT Head',owner:'Ananya Rao',created:new Date(2026,10,27,10),consent:true,prio:'Medium',text:'Queries sit for two to three days before anyone replies.',log:[{t:new Date(2026,10,27,10),x:'Case created automatically (rule: CSAT ≤ 2)'},{t:new Date(2026,10,27,15),x:'Acknowledged'},{t:new Date(2026,11,4,11),x:'Resolved: query SLA reset to 4 business hours'}]},
-  {id:'C-0911',status:'In progress',trigger:'NPS 4',theme:'COM',acc:'GF',eng:'NCO',desig:'CIO',owner:'Neha Iyer',created:mkDate(5,14),consent:true,prio:'Medium',text:'We only hear about delays after we ask.',log:[{t:mkDate(5,14),x:'Case created automatically (rule: NPS ≤ 6)'},{t:mkDate(6,10),x:'Acknowledged'}]},
-  {id:'C-0903',status:'Closed',trigger:'NPS 2',theme:'VAL',acc:'CX',eng:'DP',desig:'Managing Director',owner:'Vikram Shah',created:new Date(2026,10,18,10),consent:true,prio:'High',text:'Hard to see the business value of the latest phase.',log:[{t:new Date(2026,10,18,10),x:'Case created automatically (rule: NPS ≤ 6)'},{t:new Date(2026,10,19,10),x:'Acknowledged'},{t:new Date(2026,11,2,16),x:'Closed after value review with sponsor'}]},
-  {id:'C-0920',status:'New',trigger:'Keyword "escalate"',theme:'ESC',acc:'GC',eng:'P2P',desig:'Category Manager',owner:'Sameer Joshi',created:mkDate(14,12),consent:false,prio:'Medium',text:'If this continues we will need to escalate the P2P backlog.',log:[{t:mkDate(14,12),x:'Case created automatically (rule: keyword)'}]},
+  {id:'C-0917',status:'In progress',trigger:'NPS 4',theme:'TIM',acc:'GB',eng:'VM',contact:null,desig:'Head – Procurement',owner:'Rohit Desai',created:mkDate(2,11),ack:true,ackAt:mkDate(2,15),prio:'High',text:'Vendor master changes take a week. It should be 48 hours.',probe:{q:'Which requests slip most often, and what does the delay hold up on your side?',a:'Payments to new vendors get held up, and our plant teams chase us.'},rc:'Timeliness / TAT › Hand-offs',ca:'Dedicated vendor-master queue',pa:'48-hour SLA added to service catalogue',log:[{t:mkDate(2,11),x:'Case created automatically (rule: NPS ≤ 6)'},{t:mkDate(2,15),x:'Acknowledged by Rohit Desai'},{t:mkDate(3,12),x:'Call with client — agreed 48 h target'},{t:mkDate(3,13),x:'Status → In progress by Rohit Desai'}]},
+  {id:'C-0921',status:'Open',trigger:'CSAT 2',theme:'TIM',acc:'GB',eng:'AP',desig:'Finance Controller',owner:'Rohit Desai',created:mkDate(15,17),ack:false,prio:'High',text:'Month-end tickets always slip; our close moves by a day or two.',probe:{q:'Which requests slip most often, and what does the delay hold up on your side?',a:'GR/IR clearing and vendor invoices. Our close gets delayed by 1–2 days.'},log:[{t:mkDate(15,17),x:'Case created automatically (rule: CSAT ≤ 2)'}]},
+  {id:'C-0919',status:'Open',trigger:'NPS 5',theme:'COM',acc:'GD',eng:'R2R',desig:'CFO',owner:'Rohit Desai',created:mkDate(9,10),ack:true,ackAt:mkDate(10,9),prio:'Medium',text:'Status updates are irregular during close; we chase for information.',log:[{t:mkDate(9,10),x:'Case created automatically (rule: NPS ≤ 6)'},{t:mkDate(10,9),x:'Acknowledged by Rohit Desai'}]},
+  {id:'C-0914',status:'In progress',trigger:'NPS 3',theme:'QUA',acc:'GB',eng:'AP',desig:'Plant Finance Head',owner:'Rohit Desai',created:mkDate(1,9),ack:true,ackAt:mkDate(1,16),prio:'High',text:'GST credit mismatches keep recurring in invoices.',log:[{t:mkDate(1,9),x:'Case created automatically (rule: NPS ≤ 6)'},{t:mkDate(1,16),x:'Acknowledged by Rohit Desai'},{t:mkDate(4,12),x:'Fix shared with client; awaiting confirmation'}]},
+  {id:'C-0908',status:'Closed',trigger:'CSAT 2',theme:'RES',acc:'GA',eng:'SAP',desig:'IT Head',owner:'Ananya Rao',created:new Date(2026,10,27,10),ack:true,ackAt:new Date(2026,10,27,15),closedAt:new Date(2026,11,4,11),prio:'Medium',text:'Queries sit for two to three days before anyone replies.',rc:'Responsiveness › Response time',ca:'Query SLA reset to 4 business hours and a named first responder added',log:[{t:new Date(2026,10,27,10),x:'Case created automatically (rule: CSAT ≤ 2)'},{t:new Date(2026,10,27,15),x:'Acknowledged by Ananya Rao'},{t:new Date(2026,11,4,11),x:'Status → Closed by Ananya Rao · closed 04 Dec'}]},
+  {id:'C-0911',status:'In progress',trigger:'NPS 4',theme:'COM',acc:'GF',eng:'NCO',desig:'CIO',owner:'Neha Iyer',created:mkDate(5,14),ack:true,ackAt:mkDate(6,10),prio:'Medium',text:'We only hear about delays after we ask.',log:[{t:mkDate(5,14),x:'Case created automatically (rule: NPS ≤ 6)'},{t:mkDate(6,10),x:'Acknowledged by Neha Iyer'},{t:mkDate(6,11),x:'Status → In progress by Neha Iyer'}]},
+  {id:'C-0903',status:'Closed',trigger:'NPS 2',theme:'VAL',acc:'CX',eng:'DP',desig:'Managing Director',owner:'Vikram Shah',created:new Date(2026,10,18,10),ack:true,ackAt:new Date(2026,10,19,10),closedAt:new Date(2026,11,2,16),prio:'High',text:'Hard to see the business value of the latest phase.',rc:'Value & business impact › Business outcomes',ca:'Value review held with sponsor; phase roadmap re-scoped to measurable outcomes',log:[{t:new Date(2026,10,18,10),x:'Case created automatically (rule: NPS ≤ 6)'},{t:new Date(2026,10,19,10),x:'Acknowledged by Vikram Shah'},{t:new Date(2026,11,2,16),x:'Status → Closed by Vikram Shah · closed 02 Dec'}]},
+  {id:'C-0920',status:'Open',trigger:'Owner-flagged',theme:'ESC',acc:'GC',eng:'P2P',desig:'Category Manager',owner:'Sameer Joshi',created:mkDate(14,12),ack:false,prio:'Medium',text:'If this continues we will need to escalate the P2P backlog.',log:[{t:mkDate(14,12),x:'Case created manually — owner flagged this theme feedback for follow-up'}]},
 ];
 
 /* ---------- org settings ---------- */
-const DEFAULT_SETTINGS = {throttleN:1,throttleD:30,minN:5,expiry:14,reminders:2,remInt:3,aiDraft:true,aiFollow:true,aiTag:true,aiSummary:true,caseNps:6,caseCsat:2,caseTheme:1,ackDays:2,resDays:10,consentRequired:false};
+const DEFAULT_SETTINGS = {throttleN:1,throttleD:30,minN:5,expiry:14,reminders:2,remInt:3,aiDraft:true,aiFollow:true,aiTag:true,aiSummary:true,caseNps:6,caseCsat:2,ackDays:2,resDays:10,consentRequired:false};
 
 /* ==========================================================================
    Core: state, helpers, icons, metrics engine, router, shell, overlays
@@ -1154,7 +1154,7 @@ function renderTop(){
 }
 function renderSide(){
   const {r} = parseHash();
-  const openCases = S.cases.filter(c=>!['Resolved','Closed'].includes(c.status) && (S.role!=='owner' || c.owner===me().name)).length;
+  const openCases = S.cases.filter(c=>c.status!=='Closed' && (S.role!=='owner' || c.owner===me().name)).length;
   const groups = S.role==='lead' ? [
     ['Overview',[['dashboard','chart','Leadership dashboard'],['insights','chat','Text insights'],['cases','flag','Cases',openCases]]],
     ['Programme',[['surveys','list','All surveys'],['calendar','calendar','Survey calendar']]],
@@ -1229,7 +1229,7 @@ ROUTES.home = function(){
   const cur = filterR({q:CURQ}), prev = filterR({q:CURQ-1});
   const n1 = calcNps(cur), n0 = calcNps(prev);
   const mySurveys = S.surveys.filter(s=>s.owner===m.name);
-  const myCases = S.cases.filter(c=>c.owner===m.name && !['Resolved','Closed'].includes(c.status));
+  const myCases = S.cases.filter(c=>c.owner===m.name && c.status!=='Closed');
   const overdue = myCases.filter(c=>slaInfo(c).over).length;
   const comments = cur.filter(r=>r.comment).slice(0,3);
   const upcoming = [
@@ -1445,8 +1445,9 @@ function quality(d){
   const lim = {'Under 2 minutes':120,'Under 3 minutes':180,'Under 5 minutes':300}[S.ai.len]||180;
   const est = estSeconds(d); if(est>lim){ score-=10; issues.push({k:'len',t:'Longer than your target',d:`About ${mmss(est)} against ${S.ai.len.toLowerCase()}.`}); }
   const texts = qs.filter(q=>q.type==='text').length; if(texts>2){ score-=5; issues.push({k:'text',t:'More than 2 open-text questions',d:'Open text is effortful; use AI follow-ups instead.'}); }
-  if(!qs.some(q=>q.lib==='OVR-NPS'||q.lib==='OVR-CSAT')){ score-=15; issues.push({k:'core',t:'No core question',d:'Leadership roll-ups need NPS or overall CSAT.'}); }
-  return {score:Math.max(40,score), issues, est, lim, n:qs.length, texts};
+  const hasOverall = qs.some(q=>q.lib==='OVR-NPS'||q.lib==='OVR-CSAT'||q.type==='nps'||q.type==='csat');
+  const answerable = qs.filter(q=>['nps','csat','rating','agree','text'].includes(q.type)).length;
+  return {score:Math.max(40,score), issues, est, lim, n:qs.length, texts, hasOverall, answerable};
 }
 function suggestions(d){
   const out=[]; const qs=allQs(d); const ig=d.ignored||{};
@@ -1481,7 +1482,7 @@ function qCard(q, idx){
     q.custom&&!q.ai?`<span class="pill">custom</span>`:'',
     q.custom&&!q.mapped?`<span class="pill warn">not mapped</span>`:'',
     q.double?`<span class="pill warn">double-barrelled</span>`:'',
-    q.custom&&q.mapped?`<span class="pill" title="Custom questions are tagged for text analytics but excluded from consolidated scores (rule A2)">excluded from roll-ups</span>`:'',
+    q.custom&&q.mapped?`<span class="pill good" title="Linked to a theme: its 1–5 answers count toward that theme's average. Overall NPS and CSAT stay overall-only measures.">feeds ${esc(themeName(q.theme))} average</span>`:'',
     q.fu.on&&S.settings.aiFollow?`<span class="pill s5">${ic('spark','xs')} follow-up if ≤ ${q.fu.trig}</span>`:'',
     q.showIf?`<span class="pill">${esc(q.showIf)}</span>`:'',
   ].join('');
@@ -1543,7 +1544,7 @@ function rightPanel(){
         <li>${ql.issues.some(i=>i.k==='na')?`<span class="no">${ic('alert','sm')}</span>`:`<span class="ok">${ic('check','sm')}</span>`}<span>"Not applicable" on rating questions</span></li>
         <li>${ql.issues.some(i=>i.k==='len')?`<span class="no">${ic('alert','sm')}</span>`:`<span class="ok">${ic('check','sm')}</span>`}<span>Within length target</span></li>
         <li>${ql.texts>2?`<span class="no">${ic('alert','sm')}</span>`:`<span class="ok">${ic('check','sm')}</span>`}<span>At most 2 open-text questions (${ql.texts})</span></li>
-        <li><span class="ok">${ic('check','sm')}</span><span>Core questions present and locked</span></li>
+        <li><span class="ok">${ic('check','sm')}</span><span>${ql.hasOverall?'Overall NPS / CSAT included for leadership roll-ups':'NPS and CSAT are optional — none added (this survey won\'t feed overall roll-ups)'}</span></li>
         <li><span class="ok">${ic('check','sm')}</span><span>Mobile-friendly (no matrix questions)</span></li></ul></div>`;
   }
   return tabs+body;
@@ -1582,7 +1583,6 @@ IN.draftName = el=>{ S.draft.name=el.value; };
 CH.dType = el=>{ S.draft.type=el.value; };
 CH.dEng = el=>{ S.draft.eng=el.value; rerender(); };
 CH.dAcc = el=>{ S.draft.acc=el.value; };
-CH.dConf = el=>{ S.draft.conf=el.value; if(/Anonymous/.test(el.value)) toast('Anonymous mode needs CX admin approval. Responses will not roll up to accounts or create cases.'); };
 IN.qText = el=>{ const {q}=findQ(el.dataset.v); q.text=el.value; const c=$(`.qcard[data-v="${q.uid}"] .qt`); if(c) c.textContent=el.value; };
 CH.qTheme = el=>{ const {q}=findQ(el.dataset.v); q.theme=el.value||null; q.mapped=!!el.value; rerender(); };
 A.qReq = el=>{ const {q}=findQ(el.dataset.v); q.required=!q.required; patch('rp',rightPanel()); };
@@ -1598,8 +1598,8 @@ A.simProbe = el=>{
   $('#simOut').innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
   setTimeout(()=>{ const p = makeProbe(q.theme||'OVR', ans, 0); $('#simOut').innerHTML = `<div class="bub ai" style="max-width:100%"><small>${ic('spark','xs')} Follow-up</small>${esc(p)}</div><div class="xsmall muted mt8">${ic('check','xs')} Policy check passed · ${p.split(/\s+/).length} words · no personal-data request · non-leading</div>`; }, 900);
 };
-A.editLib = el=>{ openModal(`<div class="eyebrow">${ic('alert','xs')} Library question</div><h2>Edit as a custom question?</h2><p class="small">Library questions are read-only so that scores stay comparable across surveys. If you edit the wording, this item becomes a <b>custom question</b>: its comments are still tagged under the same theme, but its score <b>will no longer feed</b> theme, CSAT or NPS roll-ups in dashboards (rule A2).</p><div class="alert info mt12">${ic('book','sm')}<div>Tip: if the library wording doesn't fit, suggest a change to the CX admin instead.<span> They can version the library question and keep the trend.</span></div></div><div class="acts"><button class="btn sec sm" data-a="x">Keep library question</button><button class="btn pri sm" data-a="convertCustom" data-v="${el.dataset.v}">Edit as custom question</button></div>`); };
-A.convertCustom = el=>{ const {q}=findQ(el.dataset.v); q.lib=null; q.custom=true; q.mapped=true; closeModal(); S.b.sel=q.uid; S.b.tab='q'; rerender(); toast('Converted to a custom question. It is excluded from roll-ups.'); };
+A.editLib = el=>{ openModal(`<div class="eyebrow">${ic('alert','xs')} Library question</div><h2>Edit as a custom question?</h2><p class="small">Library questions are read-only so that wording stays comparable across surveys. If you edit the wording, this item becomes a <b>custom question</b> mapped to the same theme: its 1–5 answers <b>still count toward that theme's average</b>, but it is no longer part of the governed library's comparable trend series. Overall NPS and CSAT remain overall measures and are never mapped to a theme.</p><div class="alert info mt12">${ic('book','sm')}<div>Tip: if the library wording doesn't fit, suggest a change to the CX admin instead.<span> They can version the library question and keep the trend.</span></div></div><div class="acts"><button class="btn sec sm" data-a="x">Keep library question</button><button class="btn pri sm" data-a="convertCustom" data-v="${el.dataset.v}">Edit as custom question</button></div>`); };
+A.convertCustom = el=>{ const {q}=findQ(el.dataset.v); q.lib=null; q.custom=true; q.mapped=true; closeModal(); S.b.sel=q.uid; S.b.tab='q'; rerender(); toast('Converted to a custom question. Its 1–5 answers still count toward the theme average.'); };
 A.applySug = el=>{
   const d=S.draft; const k=el.dataset.v; const qs=allQs(d);
   if(k==='split'){ const q=qs.find(x=>x.double); const {s,i}=findQ(q.uid); s.qs.splice(i,1,{...q,uid:'q'+(UID++),text:'How satisfied are you with the speed of invoice processing?',double:false,mapped:true,theme:'TIM'}); let qs2=d.sections.find(x=>x.theme==='QUA'); if(!qs2){ qs2={theme:'QUA',qs:[]}; d.sections.splice(d.sections.length-1,0,qs2);} const lib=libFor('QUA',d.bu).find(x=>x.type==='rating'); if(lib && !qs2.qs.some(x=>x.lib===lib.id)) qs2.qs.push(mkQ(lib.id)); toast('Split into a Timeliness question and the library Quality question.'); }
@@ -1626,14 +1626,14 @@ A.addThemeGo = ()=>{ const d=S.draft; const ids=$$('.addq:checked').map(x=>x.val
 A.addQ = el=>{
   const d=S.draft; const t=el.dataset.v; const have=new Set(allQs(d).map(q=>q.lib));
   const libs=libFor(t,d.bu).filter(q=>!have.has(q.id));
-  openModal(`<div class="eyebrow">${esc(themeName(t))}</div><h2>Add a question</h2>${libs.length?`<span class="flabel">From the library</span>${libs.map(q=>`<label class="check mt8"><input type="radio" name="aq" value="${q.id}"> <span>${esc(fillText(q.text))} <span class="pill">${qTypeLabel(q.type)}</span></span></label>`).join('')}<hr class="sep">`:''}<span class="flabel">Or write a custom question</span><input class="input" id="aqCustom" placeholder="Custom question text"><div class="hint">Custom questions are tagged under ${esc(themeName(t))} but excluded from roll-ups.</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="addQGo" data-v="${t}">Add</button></div>`);
+  openModal(`<div class="eyebrow">${esc(themeName(t))}</div><h2>Add a question</h2>${libs.length?`<span class="flabel">From the library</span>${libs.map(q=>`<label class="check mt8"><input type="radio" name="aq" value="${q.id}"> <span>${esc(fillText(q.text))} <span class="pill">${qTypeLabel(q.type)}</span></span></label>`).join('')}<hr class="sep">`:''}<span class="flabel">Or write a custom question</span><input class="input" id="aqCustom" placeholder="Custom question text"><div class="hint">Custom 1–5 questions are mapped to ${esc(themeName(t))} and count toward its average; they are not governed library questions.</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="addQGo" data-v="${t}">Add</button></div>`);
 };
 A.addQGo = el=>{ const t=el.dataset.v; const s=S.draft.sections.find(x=>x.theme===t); const r=$('input[name="aq"]:checked'); const c=$('#aqCustom').value.trim(); if(r) s.qs.push(mkQ(r.value)); else if(c) s.qs.push({uid:'q'+(UID++),lib:null,theme:t,type:'rating',text:c,core:false,custom:true,ai:false,mapped:true,required:false,na:true,fu:{on:false,max:1,trig:3,vague:true,obj:['root'],guide:''},showIf:null}); closeModal(); rerender(); };
 A.previewRespondent = ()=>{ S.rx=null; go('respond'); };
 A.toAudience = ()=>{
   const d=S.draft; const qs=allQs(d); const blockers=[];
   if(qs.some(q=>q.custom&&!q.mapped)) blockers.push('An AI-generated question is not mapped to a theme.');
-  if(!qs.some(q=>q.core)) blockers.push('No core question (NPS or overall CSAT).');
+  if(!qs.some(q=>['nps','csat','rating','agree','text'].includes(q.type))) blockers.push('Add at least one answerable question.');
   if(!d.name.trim()) blockers.push('Survey title is empty.');
   const warns=[]; if(qs.some(q=>q.double)) warns.push('One question is double-barrelled.');
   if(blockers.length||warns.length){ openModal(`<div class="eyebrow">Pre-publish validation · SB-020</div><h2>${blockers.length?'Fix before continuing':'Continue with a warning?'}</h2>${blockers.map(b=>`<div class="alert warn mb8">${ic('alert','sm')}<div>${esc(b)}</div></div>`).join('')}${warns.map(b=>`<div class="alert info mb8">${ic('alert','sm')}<div>${esc(b)}<span> The quality check suggests splitting it.</span></div></div>`).join('')}<div class="acts"><button class="btn sec sm" data-a="x">Back to builder</button>${blockers.length?`<button class="btn pri sm" data-a="fixAll">${ic('spark','sm')} Fix for me</button>`:`<button class="btn pri sm" data-a="go" data-v="audience">Continue anyway</button>`}</div>`); return; }
@@ -1645,7 +1645,7 @@ A.fixAll = ()=>{ const d=S.draft; allQs(d).filter(q=>q.double).forEach(()=>A.app
    Audience (segments) · Schedule & distribute · Respondent experience
    ========================================================================== */
 const ATTRS = {
-  ctype:{l:'Client type',opts:()=>['Group company','External'],get:c=>ACC[c.acc].type},
+  ctype:{l:'Client type',opts:()=>['Group company'],get:c=>ACC[c.acc].type},
   acc:{l:'Account',opts:()=>ACCOUNTS.map(a=>[a.id,a.name]),get:c=>c.acc},
   eng:{l:'Engagement (service)',opts:()=>ENGAGEMENTS.map(e=>[e.id,e.name]),get:c=>c.engs,multi:true},
   level:{l:'Stakeholder level',opts:()=>['Decision maker','Influencer','User'],get:c=>c.level},
@@ -1984,7 +1984,8 @@ A.rxSubmit = ()=>{
   if(low){
     const id='C-09'+(31+S.cases.filter(x=>x.isNew).length);
     const trig = [nps!=null&&nps<=S.settings.caseNps?`NPS ${nps}`:null,csat!=null&&csat<=S.settings.caseCsat?`CSAT ${csat}`:null].filter(Boolean).join(' · ');
-    S.cases.unshift({id,status:'New',trigger:trig,theme:ctheme||'TIM',acc:c.acc,eng:d.eng,desig:c.desig,contact:c.id,owner:me().name,created:new Date(NOW),consent:rx.consent,prio:'High',text:r.comment||'(no comment)',probe,rid:r.id,isNew:true,log:[{t:new Date(NOW),x:`Case created automatically (rule: ${trig.startsWith('NPS')?'NPS ≤ '+S.settings.caseNps:trig.startsWith('CSAT')?'CSAT ≤ '+S.settings.caseCsat:'theme rating ≤ '+S.settings.caseTheme})`}]});
+    const ruleTxt = (nps!=null&&nps<=S.settings.caseNps && csat!=null&&csat<=S.settings.caseCsat) ? `NPS ≤ ${S.settings.caseNps} and CSAT ≤ ${S.settings.caseCsat}` : (nps!=null&&nps<=S.settings.caseNps ? `NPS ≤ ${S.settings.caseNps}` : `CSAT ≤ ${S.settings.caseCsat}`);
+    S.cases.unshift({id,status:'Open',trigger:trig,theme:ctheme||'TIM',acc:c.acc,eng:d.eng,desig:c.desig,contact:c.id,owner:me().name,created:new Date(NOW),ack:false,prio:'High',text:r.comment||'(no comment)',probe,rid:r.id,isNew:true,log:[{t:new Date(NOW),x:`Case created automatically (rule: ${ruleTxt})`}]});
     addLog({t:`Case ${id} created and assigned to ${me().name}`,k:'warn',d:`Rule matched: ${trig}. Internal follow-up can proceed within the owner’s scope.`});
     msg = `Case ${id} created from this response (${trig}).`; link='Open case'; route='case/'+id;
   }
@@ -1997,11 +1998,11 @@ A.rxSubmit = ()=>{
 function addBizDays(d,n){ let x=new Date(d), k=0; while(k<n){ x=new Date(x.getTime()+DAY); if(x.getDay()!==0&&x.getDay()!==6) k++; } return x; }
 function bizDaysBetween(a,b){ let n=0, x=new Date(a); const sgn=b>a?1:-1; while((sgn>0?x<b:x>b)){ x=new Date(x.getTime()+sgn*DAY); if(x.getDay()!==0&&x.getDay()!==6) n+=sgn; } return n; }
 function slaInfo(c){
-  if(['Resolved','Closed'].includes(c.status)) return {label:c.status, over:false, done:true};
-  const ack = c.status==='New'; const due = addBizDays(c.created, ack?S.settings.ackDays:S.settings.resDays);
-  if(NOW>due) return {label:`${ack?'Ack':'Resolve'} overdue ${Math.max(1,bizDaysBetween(due,NOW))}d`, over:true, due};
+  if(c.status==='Closed') return {label:'Closed', over:false, done:true};
+  const pendAck = !c.ack; const due = addBizDays(c.created, pendAck?S.settings.ackDays:S.settings.resDays);
+  if(NOW>due) return {label:`${pendAck?'Ack':'Close'} overdue ${Math.max(1,bizDaysBetween(due,NOW))}d`, over:true, due};
   const hrs = Math.round((due-NOW)/36e5);
-  return {label: hrs<48?`${ack?'Ack':'Resolve'} in ${hrs}h`:`${ack?'Ack':'Resolve'} by ${fds(due)}`, over:false, due};
+  return {label: hrs<48?`${pendAck?'Ack':'Close'} in ${hrs}h`:`${pendAck?'Ack':'Close'} by ${fds(due)}`, over:false, due};
 }
 function tagsOf(r){ const o=S.overrides[r.id]||{}; return {theme:o.theme||r.ctheme, sent:o.sent||r.sent, emotion:r.emotion, corrected:!!S.overrides[r.id]}; }
 function hl(text, q){ if(!q) return esc(text); const i=text.toLowerCase().indexOf(q.toLowerCase()); if(i<0) return esc(text); return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>'+esc(text.slice(i+q.length)); }
@@ -2056,7 +2057,7 @@ ROUTES.survey = function(id){
       <div class="card"><h3>NPS distribution</h3><svg class="svgc" viewBox="0 0 440 130" width="100%">${dist.map((v,i)=>{const h=v/maxd*90;const col=i>=9?'var(--s5-face)':i>=7?'var(--s3-face)':'var(--s1-face)';return `<rect x="${12+i*38}" y="${100-h}" width="28" height="${h}" rx="5" fill="${col}"><title>${i}: ${v}</title></rect><text x="${26+i*38}" y="118" text-anchor="middle">${i}</text>${v?`<text x="${26+i*38}" y="${96-h}" text-anchor="middle">${v}</text>`:''}`}).join('')}</svg><div class="legend"><span><i style="background:var(--s1-face)"></i>Detractors 0–6</span><span><i style="background:var(--s3-face)"></i>Passives 7–8</span><span><i style="background:var(--s5-face)"></i>Promoters 9–10</span></div></div>
     </div>
     <div class="stack">
-      <div class="card"><h3>Theme scores <span class="meta">average / 5; small samples labelled</span></h3><div class="bars">${themesHere.map(x=>barRow(themeName(x.t),x.mean,x.n,5,x.n<5?'Small sample':'')).join('')}</div></div>
+      <div class="card"><h3>Theme scores <span class="meta">average / 5 · answer and respondent counts</span></h3><div class="bars">${themesHere.map(x=>barRow(themeName(x.t),x.mean,x.n,5,`${x.respondents} respondent${x.respondents===1?'':'s'}${x.n<5?' · Small sample':''}`)).join('')}</div></div>
       <div class="card"><h3>NPS trend by quarter</h3>${lineChart([{vals:trend}],QLAB,{label:'NPS trend'})}</div>
       <div class="card"><h3>Latest comments <span class="meta"><a data-a="go" data-v="responses">All responses</a></span></h3><div class="stack" style="gap:10px">${cur.filter(r=>r.comment).slice(0,3).map(r=>commentCard(r,{probe:true,click:true})).join('')}</div></div>
     </div>
@@ -2106,27 +2107,42 @@ A.openResp = el=>{
     <dl class="kv"><dt>Theme</dt><dd>${esc(themeName(t.theme))} <span class="muted xsmall">confidence 0.${86+((r.id.charCodeAt(4)||0)%12)}</span></dd><dt>Sentiment</dt><dd>${sentPill(t.sent)}</dd><dt>Emotion</dt><dd>${esc(t.emotion||'—')} ${pillPhase('P2')}</dd><dt>Language</dt><dd>English</dd><dt>Personal data</dt><dd>Masked before AI processing</dd></dl>
     <div class="row mt12"><button class="btn sec sm" data-a="fixTag" data-v="${r.id}">${ic('edit','sm')} Correct tags</button></div>`:''}
     <h3 class="h3 mt20">Context snapshot</h3><dl class="kv"><dt>Org unit</dt><dd>${esc(r.bu)} · ${esc(DEPT[r.dept].name)}</dd><dt>Survey owner</dt><dd>${esc(r.owner)}</dd><dt>Survey type</dt><dd>${esc(r.stype)}</dd><dt>Client type</dt><dd>${esc(r.ctype)}</dd></dl>
-    <div class="acts">${cs?`<button class="btn pri sm" data-a="go" data-v="case/${cs.id}">Open case ${esc(cs.id)}</button>`:S.role!=='lead'?`<button class="btn sec sm" data-a="manualCase" data-v="${r.id}">${ic('flag','sm')} Create case</button>`:''}</div>`);
+    <div class="acts"><button class="btn sec sm" data-a="respDrawer" data-v="${r.contact}">${ic('user','sm')} All from this respondent</button>${cs?`<button class="btn pri sm" data-a="go" data-v="case/${cs.id}">Open case ${esc(cs.id)}</button>`:S.role!=='lead'?`<button class="btn sec sm" data-a="manualCase" data-v="${r.id}">${ic('flag','sm')} Create case</button>`:''}</div>`);
 };
-A.manualCase = el=>{ const r=allResponses().find(x=>x.id===el.dataset.v); const id='C-09'+(40+S.cases.length); S.cases.unshift({id,status:'New',trigger:'Manual',theme:r.ctheme||'TIM',acc:r.acc,eng:r.eng,desig:r.desig,contact:r.contact,owner:me().name,created:new Date(NOW),consent:r.consent,prio:'Medium',text:r.comment||'—',probe:r.probe,rid:r.id,log:[{t:new Date(NOW),x:'Case created manually from response '+r.id}]}); closeModal(); toast(`Case ${id} created.`,'Open','case/'+id); };
+A.manualCase = el=>{ const r=allResponses().find(x=>x.id===el.dataset.v); const id='C-09'+(40+S.cases.length); S.cases.unshift({id,status:'Open',trigger:'Owner-flagged',theme:r.ctheme||'TIM',acc:r.acc,eng:r.eng,desig:r.desig,contact:r.contact,owner:me().name,created:new Date(NOW),ack:false,prio:'Medium',text:r.comment||'—',probe:r.probe,rid:r.id,log:[{t:new Date(NOW),x:'Case created manually (owner flagged) from response '+r.id}]}); closeModal(); toast(`Case ${id} created.`,'Open','case/'+id); };
+A.respDrawer = el=>{
+  const id=el.dataset.v; const c=CONTACT[id]; const lead=S.role==='lead';
+  const rs=allResponses().filter(r=>r.contact===id && (!me().scope||r.dept===me().scope)).sort((a,b)=>b.date-a.date);
+  const kcases=S.cases.filter(k=>k.contact===id);
+  const np=calcNps(rs), cs=calcCsat(rs);
+  openDrawer(`<div class="flexsb"><div class="eyebrow">Respondent · within your scope</div><button class="iconbtn sm" data-a="x">${ic('x','xs')}</button></div>
+    <h2 style="font-size:20px;font-weight:800;letter-spacing:-.03em;margin:6px 0 2px">${lead?esc(c?.desig||'Stakeholder')+' · '+esc(ACC[c?.acc]?.name||''):esc(c?.name||'')}</h2>
+    <div class="small muted">${lead?'Identity hidden for leadership view':esc(c?.desig)+' · '+esc(c?.level)+' · '+esc(ACC[c?.acc]?.name)}${c?.key?' · key stakeholder':''}</div>
+    <div class="grid2 mt16">${tile('NPS · latest per period',shown(np.score,np.n)?sign(np.score):'—','',`n ${np.n}`)}${tile('CSAT',shown(cs.pct,cs.n)?cs.pct:'—',shown(cs.pct,cs.n)?'%':'',`mean ${cs.mean||'—'} / 5`)}</div>
+    <h3 class="h3 mt20">Submitted responses <span class="meta">${rs.length} in scope</span></h3>
+    <div class="scroll-x"><table class="tbl"><thead><tr><th>When</th><th>Engagement</th><th class="c">NPS</th><th class="c">CSAT</th><th>Comment</th></tr></thead><tbody>
+    ${rs.slice(0,12).map(r=>`<tr class="click" data-a="openResp" data-v="${r.id}"><td class="small">${fds(r.date)}</td><td class="small">${esc(ENG[r.eng].name)}</td><td class="c">${r.nps!=null?`<span class="pill ${r.nps>=9?'s5':r.nps>=7?'s3':'s1'}">${r.nps}</span>`:'—'}</td><td class="c">${r.csat!=null?`<span class="pill s${r.csat}">${r.csat}</span>`:'—'}</td><td class="small" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.comment?'“'+esc(r.comment)+'”':'<span class="muted">—</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="small muted">No responses in your scope.</td></tr>'}
+    </tbody></table></div>
+    ${kcases.length?`<h3 class="h3 mt20">Related cases <span class="meta">${kcases.length}</span></h3><ul class="list-plain small">${kcases.map(k=>`<li style="cursor:pointer" data-a="go" data-v="case/${k.id}"><span class="pill">${esc(k.id)}</span><span style="flex:1">${esc(themeName(k.theme))} · ${esc(k.status)}</span><span class="pill ${k.trigger.startsWith('NPS')||k.trigger.startsWith('CSAT')?'s1':'s3'}">${esc(k.trigger)}</span></li>`).join('')}</ul>`:''}`);
+};
 A.fixTag = el=>{ const r=allResponses().find(x=>x.id===el.dataset.v); const t=tagsOf(r); openModal(`<div class="eyebrow">Human-in-the-loop · TXT-008</div><h2>Correct AI tags</h2><div class="cmt mb12"><div class="body">“${esc(r.comment)}”</div></div><div class="grid2"><div class="field"><span class="flabel">Theme</span>${sel('nop',THEMES.filter(x=>x.code!=='OVR').map(x=>[x.code,x.name]),t.theme,'id="fxTheme" style="width:100%"')}</div><div class="field"><span class="flabel">Sentiment</span>${sel('nop',[['neg','Negative'],['mix','Mixed'],['neu','Neutral'],['pos','Positive']],t.sent,'id="fxSent" style="width:100%"')}</div></div><div class="field"><span class="flabel">Reason (optional)</span><input class="input" id="fxWhy" placeholder="e.g. about hand-offs, not quality"></div><div class="hint">Corrections are logged, counted in tagging-accuracy reviews, and used to improve examples.</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="fixTagGo" data-v="${r.id}">Save correction</button></div>`); };
 A.fixTagGo = el=>{ S.overrides[el.dataset.v]={theme:$('#fxTheme').value,sent:$('#fxSent').value}; closeModal(); rerender(); toast('Correction saved. It now feeds the tagging-accuracy review.'); };
 CH.nop = ()=>{};
 
 /* ---------------- CASES ---------------- */
-const CASE_STATES = ['New','Acknowledged','In progress','Awaiting client','Resolved','Closed'];
+const CASE_STATES = ['Open','In progress','Closed'];
 ROUTES.cases = function(){
   const mine = S.role==='owner'; let list = S.cases.filter(c=>!mine||c.owner===me().name);
   const view = S.casesView;
-  const open = list.filter(c=>!['Resolved','Closed'].includes(c.status)); const over=open.filter(c=>slaInfo(c).over).length;
+  const open = list.filter(c=>c.status!=='Closed'); const over=open.filter(c=>slaInfo(c).over).length;
   return `
-  <div class="ph"><div><div class="eyebrow">Act · closed loop</div><h1>Cases</h1><div class="sub">Every detractor and serious issue gets an owner, an SLA and a recorded outcome. Rules: NPS ≤ ${S.settings.caseNps}, CSAT ≤ ${S.settings.caseCsat}, any theme rated ${S.settings.caseTheme}, or escalation keywords.</div></div>
+  <div class="ph"><div><div class="eyebrow">Act · closed loop</div><h1>Cases</h1><div class="sub">Every qualifying response gets an owner, an SLA and a recorded outcome. A submitted response creates one case when overall NPS is 0–${S.settings.caseNps} or overall CSAT is 1–${S.settings.caseCsat}, combining both reasons when they occur together. A low theme rating may prompt an in-survey probe but does not create a case; owners can flag theme feedback for follow-up manually.</div></div>
   <div class="acts">${seg('casesView',[['board','Board'],['table','Table']],view)}</div></div>
   <div class="grid4" style="margin-bottom:16px">${tile('Open',open.length,'',mine?'assigned to you':'all owners','','flag')}${tile('Past SLA',over,'',over?'escalation in P2':'none','' ,'clock')}${tile('Acknowledged within SLA','94','%','last 90 days','up','check')}${tile('Median days to close','6.5','','target ≤ 10 business days','up','calendar')}</div>
-  ${view==='board'?`<div class="board">${[['New',['New']],['Acknowledged',['Acknowledged']],['In progress',['In progress']],['Awaiting client',['Awaiting client']],['Done',['Resolved','Closed']]].map(([h,st])=>{const cs=list.filter(c=>st.includes(c.status));return `<div class="col"><h4>${h}<span>${cs.length}</span></h4>${cs.map(c=>caseCard(c)).join('')||'<div class="xsmall muted" style="padding:8px">—</div>'}</div>`}).join('')}</div>`:
+  ${view==='board'?`<div class="board">${[['Open',['Open']],['In progress',['In progress']],['Closed',['Closed']]].map(([h,st])=>{const cs=list.filter(c=>st.includes(c.status));return `<div class="col"><h4>${h}<span>${cs.length}</span></h4>${cs.map(c=>caseCard(c)).join('')||'<div class="xsmall muted" style="padding:8px">—</div>'}</div>`}).join('')}</div>`:
   `<div class="card" style="padding:6px 10px"><table class="tbl"><thead><tr><th>Case</th><th>Trigger</th><th>Account · engagement</th><th>Theme</th><th>Owner</th><th>Status</th><th>SLA</th></tr></thead><tbody>${list.map(c=>{const s=slaInfo(c);return `<tr class="click" data-a="go" data-v="case/${c.id}"><td><b>${c.id}</b></td><td><span class="pill s1">${esc(c.trigger)}</span></td><td class="small">${esc(ACC[c.acc].name)} · ${esc(ENG[c.eng].name)}</td><td><span class="pill">${esc(themeName(c.theme))}</span></td><td class="small">${esc(c.owner)}</td><td class="small"><b>${esc(c.status)}</b></td><td><span class="pill ${s.over?'warn':s.done?'good':'acc'}">${s.label}</span></td></tr>`}).join('')}</tbody></table></div>`}`;
 };
-function caseCard(c){ const s=slaInfo(c); return `<div class="kcard" data-a="go" data-v="case/${c.id}"><div class="flexsb"><span class="id">${c.id}${c.isNew?' · new':''}</span><span class="pill ${c.trigger.startsWith('NPS')||c.trigger.startsWith('CSAT')?'s1':'s3'}">${esc(c.trigger)}</span></div><div class="tt">${esc(ACC[c.acc].name)} · ${esc(ENG[c.eng].name)}</div><div class="xsmall muted" style="margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">“${esc(c.text)}”</div><div class="flexsb"><span class="pill">${esc(themeName(c.theme))}</span><span class="pill ${s.over?'warn':s.done?'good':'acc'}">${s.label}</span></div>${c.consent?'':`<div class="xsmall mt8" style="color:var(--warn-ink)">${ic('lock','xs')} No consent to contact</div>`}</div>`; }
+function caseCard(c){ const s=slaInfo(c); return `<div class="kcard" data-a="go" data-v="case/${c.id}"><div class="flexsb"><span class="id">${c.id}${c.isNew?' · new':''}</span><span class="pill ${c.trigger.startsWith('NPS')||c.trigger.startsWith('CSAT')?'s1':'s3'}">${esc(c.trigger)}</span></div><div class="tt">${esc(ACC[c.acc].name)} · ${esc(ENG[c.eng].name)}</div><div class="xsmall muted" style="margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">“${esc(c.text)}”</div><div class="flexsb"><span class="pill">${esc(themeName(c.theme))}</span><span class="pill ${s.over?'warn':s.done?'good':'acc'}">${s.label}</span></div>${c.status!=='Closed'&&!c.ack?`<div class="xsmall mt8 muted">${ic('clock','xs')} Not yet acknowledged</div>`:''}</div>`; }
 A.casesView = el=>{ S.casesView=el.dataset.v; rerender(); };
 ROUTES.case = function(id){
   const c = S.cases.find(x=>x.id===id) || S.cases[0]; const s=slaInfo(c); const th=THEME[c.theme]||THEME.TIM;
@@ -2134,7 +2150,10 @@ ROUTES.case = function(id){
   return `
   <div class="ph"><div><div class="crumb"><a data-a="go" data-v="cases">Cases</a>${ic('chevron','xs')}${c.id}</div><div class="row" style="gap:10px;margin-top:4px"><h1 style="margin:0">${c.id} · ${esc(c.trigger)} · ${esc(ACC[c.acc].name)}</h1><span class="pill ${s.over?'warn':s.done?'good':'acc'}">${s.label}</span></div><div class="sub">${esc(ENG[c.eng].name)} · ${esc(themeName(c.theme))} · priority ${esc(c.prio)} · owner ${esc(c.owner)} · opened ${fd(c.created)} ${ft(c.created)}</div></div>
   ${ro?'':`<div class="acts"><button class="btn sec sm" data-a="reassign" data-v="${c.id}">${ic('user','sm')} Reassign</button></div>`}</div>
-  <div class="card mb12" style="margin-bottom:16px"><div class="flexsb" style="flex-wrap:wrap;gap:12px"><div class="steps">${CASE_STATES.map((st,i)=>`<button data-a="caseStatus" data-c="${c.id}" data-v="${st}" aria-pressed="${st===c.status}" ${ro||i<idx||i>idx+1?'disabled':''}>${i<idx?'✓ ':''}${st}</button>`).join('')}</div><span class="xsmall muted">Statuses move forward one step at a time; reopening is possible after closure.</span></div></div>
+  <div class="card mb12" style="margin-bottom:16px"><div class="flexsb" style="flex-wrap:wrap;gap:12px">
+    <div class="steps">${CASE_STATES.map(st=>`<button data-a="caseStatus" data-c="${c.id}" data-v="${st}" aria-pressed="${st===c.status}" ${ro||st===c.status?'disabled':''}>${st==='Closed'&&c.status==='Closed'?'✓ ':''}${st}</button>`).join('')}</div>
+    <div class="row" style="gap:10px">${c.ack?`<span class="pill good">${ic('check','xs')} Acknowledged ${fds(c.ackAt)}</span>`:(ro?'<span class="pill warn">Not acknowledged</span>':`<button class="btn sec xs" data-a="caseAck" data-v="${c.id}">${ic('check','xs')} Acknowledge</button>`)}${c.status==='Closed'&&!ro?`<button class="btn sec xs" data-a="caseReopen" data-v="${c.id}">${ic('refresh','xs')} Reopen</button>`:''}</div>
+  </div><div class="xsmall muted mt8">Acknowledgement is recorded separately from status. Closing requires a recorded action or outcome and a closure date; a closed case can be reopened.</div></div>
   <div class="grid3" style="align-items:start">
     <div class="stack">
       <div class="card"><h3>${ic('inbox','sm')} What the client said</h3>
@@ -2151,20 +2170,26 @@ ROUTES.case = function(id){
         <div class="toggle-row"><div class="t"><b>${ic('spark','xs')} Draft reply with AI</b><span>AI-drafted reply, edited and approved by you (CLM-007)</span></div>${pillPhase('P2')}</div></div>
 
       </div>
-      <div class="card"><h3>${ic('target','sm')} SLA</h3><dl class="kv"><dt>Acknowledge</dt><dd>${S.settings.ackDays} business days · ${c.status==='New'?(s.over?'<span style="color:var(--warn-ink)">overdue</span>':'due '+fds(addBizDays(c.created,S.settings.ackDays))):'met'}</dd><dt>Resolve</dt><dd>${S.settings.resDays} business days · due ${fds(addBizDays(c.created,S.settings.resDays))}</dd><dt>Escalation</dt><dd>Owner → manager → business head ${pillPhase('P2')}</dd></dl></div>
+      <div class="card"><h3>${ic('target','sm')} SLA <span class="meta">business days from submission</span></h3><dl class="kv"><dt>Acknowledge</dt><dd>${S.settings.ackDays} business days · ${c.ack?'met '+fds(c.ackAt):(s.over&&!c.ack?'<span style="color:var(--warn-ink)">overdue</span>':'due '+fds(addBizDays(c.created,S.settings.ackDays)))}</dd><dt>Close</dt><dd>${S.settings.resDays} business days · ${c.status==='Closed'?'closed '+fds(c.closedAt):'due '+fds(addBizDays(c.created,S.settings.resDays))}</dd><dt>Escalation</dt><dd>Owner → manager → business head ${pillPhase('P2')}</dd></dl></div>
     </div>
     <div class="stack">
       <div class="card"><h3>${ic('layers','sm')} Root cause &amp; actions</h3>
-        <div class="field"><span class="flabel">Root-cause category</span>${sel('caseRc',[['','— choose —'],...th.subs.map(x=>[th.name+' › '+x,th.name+' › '+x])],c.rc||'',`data-v="${c.id}" style="width:100%" ${ro?'disabled':''}`)}</div>
-        <div class="field"><span class="flabel">Corrective action</span><textarea class="textarea" style="min-height:64px" data-in="caseCa" data-v="${c.id}" ${ro?'disabled':''}>${esc(c.ca||'')}</textarea></div>
-        <div class="field"><span class="flabel">Preventive action</span><textarea class="textarea" style="min-height:64px" data-in="casePa" data-v="${c.id}" ${ro?'disabled':''}>${esc(c.pa||'')}</textarea></div>
+        <div class="field"><span class="flabel">Root-cause category <span class="muted" style="text-transform:none;letter-spacing:0">· optional</span></span>${sel('caseRc',[['','— choose —'],...th.subs.map(x=>[th.name+' › '+x,th.name+' › '+x])],c.rc||'',`data-v="${c.id}" style="width:100%" ${ro?'disabled':''}`)}</div>
+        <div class="field"><span class="flabel">Action / outcome <span class="muted" style="text-transform:none;letter-spacing:0">· required to close</span></span><textarea class="textarea" style="min-height:64px" data-in="caseCa" data-v="${c.id}" ${ro?'disabled':''}>${esc(c.ca||'')}</textarea></div>
+        <div class="field"><span class="flabel">Preventive action <span class="muted" style="text-transform:none;letter-spacing:0">· optional</span></span><textarea class="textarea" style="min-height:64px" data-in="casePa" data-v="${c.id}" ${ro?'disabled':''}>${esc(c.pa||'')}</textarea></div>
         <div class="toggle-row"><div class="t"><b>Win-back check after closure</b><span>1–2 question survey (CLM-009)</span></div>${pillPhase('P2')}</div>
         <div class="toggle-row"><div class="t"><b>Link to escalation log</b><span>Power Apps tool (CLM-012)</span></div>${pillPhase('P3')}</div>
       </div>
     </div>
   </div>`;
 };
-A.caseStatus = el=>{ const c=S.cases.find(x=>x.id===el.dataset.c); const st=el.dataset.v; if(st===c.status) return; if(st==='Closed' && !c.ca){ toast('Add the action or outcome before closing.'); return; } c.status=st; c.log.push({t:new Date(NOW.getTime()+c.log.length*6e5),x:`Status → ${st} by ${me().name}`}); rerender(); toast(`${c.id} is now ${st}.`); };
+A.caseStatus = el=>{ const c=S.cases.find(x=>x.id===el.dataset.c); const st=el.dataset.v; if(st===c.status) return;
+  if(st==='Closed'){ if(!(c.ca&&c.ca.trim())){ toast('Record an action or outcome before closing.'); return; } c.closedAt=new Date(NOW); }
+  const reopened = c.status==='Closed' && st!=='Closed'; if(reopened) c.closedAt=null;
+  c.status=st; c.log.push({t:new Date(NOW.getTime()+c.log.length*6e5),x: reopened?`Reopened → ${st} by ${me().name}`:`Status → ${st} by ${me().name}${st==='Closed'?' · closed '+fds(c.closedAt):''}`});
+  rerender(); toast(reopened?`${c.id} reopened.`:`${c.id} is now ${st}.`); };
+A.caseAck = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); if(c.ack) return; c.ack=true; c.ackAt=new Date(NOW); c.log.push({t:new Date(NOW.getTime()+c.log.length*6e5),x:`Acknowledged by ${me().name}`}); rerender(); toast(`${c.id} acknowledged.`); };
+A.caseReopen = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); if(c.status!=='Closed') return; c.status='In progress'; c.closedAt=null; c.log.push({t:new Date(NOW.getTime()+c.log.length*6e5),x:`Reopened → In progress by ${me().name}`}); rerender(); toast(`${c.id} reopened.`); };
 A.caseNote = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); const v=$('#caseNote').value.trim(); if(!v) return; c.log.push({t:new Date(NOW.getTime()+c.log.length*6e5),x:`Note: ${v}`}); rerender(); };
 CH.caseRc = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); c.rc=el.value; };
 IN.caseCa = el=>{ S.cases.find(x=>x.id===el.dataset.v).ca=el.value; };
@@ -2172,7 +2197,7 @@ IN.casePa = el=>{ S.cases.find(x=>x.id===el.dataset.v).pa=el.value; };
 A.reassign = el=>{ openModal(`<h2>Reassign ${el.dataset.v}</h2><div class="field"><span class="flabel">New owner</span>${sel('nop',DEPTS.map(d=>[d.owner,d.owner+' · '+d.name]),'Rohit Desai','id="raOwner" style="width:100%"')}</div><div class="field"><span class="flabel">Reason</span><input class="input" id="raWhy" placeholder="e.g. vendor master is run by Procurement"></div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="reassignGo" data-v="${el.dataset.v}">Reassign</button></div>`); };
 A.reassignGo = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); c.owner=$('#raOwner').value; c.log.push({t:new Date(NOW),x:`Reassigned to ${c.owner}${$('#raWhy').value?': '+$('#raWhy').value:''}`}); closeModal(); rerender(); toast(`Reassigned to ${c.owner}.`); };
 A.emailClient = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); const nm = c.contact&&CONTACT[c.contact]?CONTACT[c.contact].name.split(' ')[0]:'there'; openModal(`<div class="eyebrow">Client communication</div><h2>Email ${esc(c.desig)}, ${esc(ACC[c.acc].name)}</h2><textarea class="textarea" rows="8" id="emBody">Dear ${esc(nm)},\n\nThank you for your candid feedback on ${ENG[c.eng].name}. I would like to understand the issue in more detail and agree the next steps with you. Could we speak this week?\n\nRegards,\n${me().name}</textarea><div class="hint">Sent from the app and recorded on the case timeline (CLM-008).</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="emailGo" data-v="${c.id}">${ic('send','sm')} Send</button></div>`); };
-A.emailGo = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); c.log.push({t:new Date(NOW),x:'Email sent to client from the app'}); if(c.status==='New'){ c.status='Acknowledged'; c.log.push({t:new Date(NOW),x:'Status → Acknowledged (first client contact)'}); } closeModal(); rerender(); toast('Email sent and logged on the case.'); };
+A.emailGo = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); c.log.push({t:new Date(NOW),x:'Email sent to client from the app'}); if(!c.ack){ c.ack=true; c.ackAt=new Date(NOW); c.log.push({t:new Date(NOW),x:'Acknowledged (first client contact)'}); } closeModal(); rerender(); toast('Email sent and logged on the case.'); };
 A.logContact = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); c.log.push({t:new Date(NOW),x:'Call with client logged'}); rerender(); toast('Call logged.'); };
 
 /* ==========================================================================
@@ -2227,7 +2252,7 @@ A.cite = el=>{ const [t,s]=el.dataset.v.split('|'); S.ins.theme=t; S.ins.sent=s;
 A.citeSearch = el=>{ S.ins.search=el.dataset.v; S.ins.theme='All'; S.ins.sent='All'; rerender(); };
 
 /* ---------------- DASHBOARD ---------------- */
-const CUTS = {acc:['Account',r=>ACC[r.acc].name],dept:['Department',r=>DEPT[r.dept].name],bu:['Business',r=>r.bu],ctype:['Client type',r=>r.ctype],level:['Stakeholder level',r=>r.level],owner:['Survey owner',r=>r.owner],stype:['Survey type',r=>r.stype],eng:['Engagement',r=>ENG[r.eng].name],respondent:['Respondent',r=>CONTACT[r.contact]?.name||r.desig]};
+const CUTS = {acc:['Account',r=>ACC[r.acc].name],dept:['Department',r=>DEPT[r.dept].name],bu:['Business',r=>r.bu],ctype:['Client type',r=>r.ctype],level:['Stakeholder level',r=>r.level],owner:['Survey owner',r=>r.owner],stype:['Survey type',r=>r.stype],eng:['Engagement',r=>ENG[r.eng].name],respondent:['Respondent',r=>S.role==='lead'?(r.desig+' · '+ACC[r.acc].name):(CONTACT[r.contact]?.name||r.desig)]};
 function dashEff(){ const d=S.dash, sc=me().scope; return sc?{...d,bu:DEPT[sc].bu,dept:sc}:d; }
 function dashF(q){ const d=dashEff(); return {q, bu:d.bu, dept:d.dept, ctype:d.ctype, acc:d.acc, stype:d.stype, owner:d.owner}; }
 ROUTES.dashboard = function(){
@@ -2236,7 +2261,7 @@ ROUTES.dashboard = function(){
   const n1=calcNps(cur), n0=calcNps(prev), c1=calcCsat(cur), c0=calcCsat(prev), s1=calcSent(cur), s0=calcSent(prev);
   const dl = (a,b,unit='') => (a==null||b==null||cur.length<5||prev.length<5)?'':`${a>=b?'▲':'▼'} ${Math.abs(a-b)}${unit} vs ${QLAB[d.q-1]||'prev'}`;
   const depts = DEPTS.filter(x=>(!sc||x.id===sc) && (d.bu==='All'||x.bu===d.bu) && (d.dept==='All'||x.id===d.dept));
-  const openCases = S.cases.filter(c=>!['Resolved','Closed'].includes(c.status) && depts.some(x=>ENG[c.eng].dept===x.id));
+  const openCases = S.cases.filter(c=>c.status!=='Closed' && depts.some(x=>ENG[c.eng].dept===x.id));
   const overdue = openCases.filter(c=>slaInfo(c).over).length;
   // coverage of key stakeholders (last two quarters)
   const engIds = ENGAGEMENTS.filter(e=>depts.some(x=>x.id===e.dept)).map(e=>e.id);
@@ -2309,8 +2334,8 @@ A.drill = el=>{
   const byEng = ENGAGEMENTS.filter(e=>e.dept===dep).map(e=>({e,...calcTheme(L.filter(r=>r.eng===e.id),t)})).filter(x=>x.n);
   const vb = L.filter(r=>r.comment && tagsOf(r).theme===t).slice(0,4);
   openDrawer(`<div class="flexsb"><div class="eyebrow">Drill-down · ${QUARTERS[S.dash.q]}</div><button class="iconbtn sm" data-a="x">${ic('x','xs')}</button></div><h2 style="font-size:20px;font-weight:800;letter-spacing:-.03em;margin:6px 0 4px">${esc(DEPT[dep].name)} × ${esc(themeName(t))}</h2><div class="small muted mb12">${esc(THEME[t].def)}</div>
-   <h3 class="h3 mt16">By account</h3><div class="bars">${byAcc.map(x=>barRow(x.a.name,x.mean,x.n,5,x.a.type)).join('')}</div>
-   <h3 class="h3 mt20">By engagement</h3><div class="bars">${byEng.map(x=>barRow(x.e.name,x.mean,x.n,5)).join('')}</div>
+   <h3 class="h3 mt16">By account</h3><div class="bars">${byAcc.map(x=>barRow(x.a.name,x.mean,x.n,5,`${x.respondents} respondent${x.respondents===1?'':'s'}${x.n<5?' · small sample':''}`)).join('')}</div>
+   <h3 class="h3 mt20">By engagement</h3><div class="bars">${byEng.map(x=>barRow(x.e.name,x.mean,x.n,5,`${x.respondents} respondent${x.respondents===1?'':'s'}${x.n<5?' · small sample':''}`)).join('')}</div>
    <h3 class="h3 mt20">What clients say</h3><div class="stack" style="gap:10px">${vb.map(r=>commentCard(r,{probe:true})).join('')||'<div class="small muted">No comments on this theme.</div>'}</div>
    <div class="acts"><button class="btn sec sm" data-a="drillInsights" data-v="${t}">Open in text insights</button></div>`);
 };
