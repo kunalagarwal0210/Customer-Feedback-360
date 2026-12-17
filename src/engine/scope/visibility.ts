@@ -8,6 +8,10 @@ import type { OrgScope, Viewer } from "../records";
  * level the viewer's scope sets (account, then engagement), the record must
  * match it; a viewer with no narrowing at a level sees every record in the
  * broader scope.
+ *
+ * Scope only: this enforces organisational scope, not `viewer.role`. Role-based
+ * filtering (what each role may see within its scope) is a later slice — do not
+ * assume role gating exists here.
  */
 export function canView(viewer: Viewer, record: { scope: OrgScope }): boolean {
   const v = viewer.scope;
