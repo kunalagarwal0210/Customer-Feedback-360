@@ -24,10 +24,14 @@ the separate `D:\Builders Folder\feedback-pulse` application as it is; no v1
 application migration is in P1. The product review used the project-local
 `grill-me` skill. The agreed product decisions were captured in the v2 PRD.
 
-**The prototype update is not yet complete: some older screens and case-status
-interactions still reflect the v1 workflow. The PRD is the current source of
-truth while those screens receive a further pass.** Do not use the prototype as
-the sole specification or assume all v2 requirements are implemented in it.
+**The prototype has been reconciled to v2 (merged to `main`, PR #2).** It remains
+illustrative, not production: use the v2 PRD as the source of truth and the
+reconciliation doc for ID/behaviour mapping. Live browser verification of the
+reconciled prototype has still not been run (Next work item 4).
+
+A full P1 specification and a dependency-ordered ticket plan are now published to
+this repository's GitHub Issues (see "Specification and tickets" below);
+implementation has not started.
 
 ## Progress completed
 
@@ -55,6 +59,13 @@ the sole specification or assume all v2 requirements are implemented in it.
   respondent counts; a scope-aware respondent-level drawer added. Verified by script syntax
   check and a headless DOM run (all routes × 3 roles, case transitions, metric rules); **live
   browser verification was NOT run** — see Next work item 4.
+- **17 Dec — reconciliation merged to `main`** via PR #2 (merge commit `b0c121a`); the
+  feature branch was deleted. Local `main` is clean and up to date.
+- **17 Dec — specification and tickets published** to GitHub Issues on
+  `kunalagarwal0210/Customer-Feedback-360` via the `to-spec` and `to-tickets` skills.
+  Spec #3 covers all of P1 with a single testing seam (the domain rules engine);
+  eleven `ready-for-agent` tickets (#4–#14) are its sub-issues with dependency edges.
+  See "Specification and tickets" below. No application code has been written.
 
 ## Product decisions to preserve
 
@@ -103,13 +114,42 @@ the sole specification or assume all v2 requirements are implemented in it.
 3. ~~Review and reconcile affected v1 requirement IDs and acceptance criteria
    against v2 before implementation tickets are written.~~ **Done 17 Dec** —
    see [`docs/v2-requirement-reconciliation.md`](v2-requirement-reconciliation.md).
-   Still TODO before tickets: re-cite the prototype's illustrative inline
-   requirement IDs precisely, and reconcile the remaining non-affected v1 IDs.
 4. **(Pending — not yet done.)** Verify prototype changes in a browser, including relevant interactions,
    desktop and mobile layouts, keyboard use and both themes. Be explicit about
    which capabilities remain mock-only or have not been verified.
-5. When implementation is requested, follow the local workflow documents,
-   establish and document the actual stack, and use the v2 PRD and design system.
+5. **Start implementation at ticket #4 (Foundation).** Its first job is to choose
+   and document the application stack (README + ADR) and establish the test
+   harness and the domain-rules-engine seam — nothing downstream can proceed
+   until it lands. Then work the frontier: #5, #8 and #14 can start in parallel.
+   Follow the local workflow documents and use the v2 PRD and design system.
+6. Housekeeping before/with build: re-cite the prototype's illustrative inline
+   requirement IDs precisely, and reconcile the remaining non-affected v1 IDs
+   (deferred out of spec #3; tracked in the reconciliation doc).
+
+## Specification and tickets
+
+Published to GitHub Issues on `kunalagarwal0210/Customer-Feedback-360`, all labelled
+`ready-for-agent`:
+
+- **Spec #3** — Feedback Pulse P1 product specification (PRD v2). Scope: all of P1.
+  Single testing seam: the pure **domain rules engine** (metric aggregation, case
+  lifecycle, audience/segment, probe policy), with the UI as a thin renderer.
+- **Tickets #4–#14** — tracer-bullet vertical slices, sub-issues of #3, in
+  dependency order:
+  - #4 Foundation — stack, domain-engine seam & shell *(no blockers)*
+  - #5 Theme & question library *(#4)*
+  - #6 Survey builder core *(#4, #5)*
+  - #7 Create routes — AI draft, templates, copy *(#5, #6)*
+  - #8 Audience & segments *(#4)*
+  - #9 Scheduling, delivery & link lifecycle *(#6, #8)*
+  - #10 Respondent experience & AI probes *(#6, #9)*
+  - #11 Follow-up cases (closed loop) *(#10)*
+  - #12 Responses & text insights *(#10)*
+  - #13 Metrics & dashboards *(#10, #11)*
+  - #14 Admin settings, audit log & staff auth *(#4)*
+
+Starting frontier: **#4**, then **{#5, #8, #14}** in parallel. The stack is not
+pinned — ticket #4 selects it and records the decision in `README.md` and `docs/adr/`.
 
 ## Verification and repository status at handoff
 
@@ -121,7 +161,8 @@ latest-response NPS and overall-only low-score case triggering. These checks
 do **not** establish that all prototype flows are complete or correct. Temporary
 test and rendering files were removed.
 
-At handoff, the new `AGENTS.md`, local skills, `docs/`, both PRD files and the
-HTML prototype were untracked. The original v1 PDF was also untracked. Preserve
-all of them; no commit or push was made during this work. Recheck `git status`
-at the start of the next session because the working tree may have changed.
+At handoff, `main` is clean and all prior work is committed and pushed: the v2 PRD
+files, the reconciled prototype, `AGENTS.md`, local skills and `docs/` are tracked,
+and the reconciliation branch is merged (PR #2) and deleted. This HANDOFF update is
+the only uncommitted change; commit it when convenient. Recheck `git status` at the
+start of the next session because the working tree may have changed.
