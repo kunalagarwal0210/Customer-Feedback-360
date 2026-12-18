@@ -1,4 +1,4 @@
-# Project handoff — 17 December 2026
+# Project handoff — 18 December 2026
 
 ## Start here
 
@@ -12,7 +12,7 @@ historical appendix. V2 takes precedence over conflicting v1 material.
 
 ## Current state
 
-The repository is a requirements, design-system and prototype starter. There is
+The `main` branch remains a requirements, design-system and prototype starter. There is
 no application package, backend, database, installed application stack or
 automated project test suite yet. The standalone
 [`Feedback Pulse prototype.html`](../Feedback%20Pulse%20prototype.html) uses
@@ -31,7 +31,15 @@ reconciled prototype has still not been run (Next work item 4).
 
 A full P1 specification and a dependency-ordered ticket plan are now published to
 this repository's GitHub Issues (see "Specification and tickets" below);
-implementation has not started.
+implementation has started on `feat/foundation`, in the separate worktree
+`D:\Builders Folder\Customer-Feedback-360-foundation`. Foundation ticket #4 is
+implemented in [PR #16](https://github.com/kunalagarwal0210/Customer-Feedback-360/pull/16),
+which is **open, not merged** as of 18 December. Its application files are not yet
+on `main`; do not mistake their absence here for implementation not having started.
+
+The user plans to share feature enhancements and changes. Capture and assess those
+against the PRD, prototype, specification and ticket dependencies before continuing
+downstream implementation; the changes themselves have not yet been supplied.
 
 ## Progress completed
 
@@ -65,7 +73,17 @@ implementation has not started.
   `kunalagarwal0210/Customer-Feedback-360` via the `to-spec` and `to-tickets` skills.
   Spec #3 covers all of P1 with a single testing seam (the domain rules engine);
   eleven `ready-for-agent` tickets (#4–#14) are its sub-issues with dependency edges.
-  See "Specification and tickets" below. No application code has been written.
+  See "Specification and tickets" below. This was the state before foundation work.
+- **18 Dec — foundation status verified:** `feat/foundation` and its remote point
+  to `0694085`; the foundation worktree is clean. PR #16 adds Next.js 15 App Router,
+  React 19, strict TypeScript, Tailwind v4 and Vitest; stack/commands are documented
+  in its README and `docs/adr/0001-stack.md`. It includes typed domain records,
+  default settings, organisation-scope visibility, CSAT/NPS calculations, a
+  repository port with deterministic in-memory fixtures, default-off feature
+  flags, and a role-switching routing shell with theme support. PostgreSQL +
+  Drizzle are selected but not wired; storage remains non-persistent and the
+  role picker is not production authentication. `canView` checks organisation
+  scope only, not role permissions. See verification notes below.
 
 ## Product decisions to preserve
 
@@ -117,11 +135,14 @@ implementation has not started.
 4. **(Pending — not yet done.)** Verify prototype changes in a browser, including relevant interactions,
    desktop and mobile layouts, keyboard use and both themes. Be explicit about
    which capabilities remain mock-only or have not been verified.
-5. **Start implementation at ticket #4 (Foundation).** Its first job is to choose
-   and document the application stack (README + ADR) and establish the test
-   harness and the domain-rules-engine seam — nothing downstream can proceed
-   until it lands. Then work the frontier: #5, #8 and #14 can start in parallel.
-   Follow the local workflow documents and use the v2 PRD and design system.
+5. **Review forthcoming feature changes, then finish ticket #4 (Foundation).**
+   The stack, test harness, engine seam and shell are implemented in open PR #16.
+   Live browser verification of that shell remains pending (light/dark, keyboard
+   focus and mobile below 56rem). The PR description reports an independent cold
+   review; the maintainer's merge/ship decision remains outstanding. Do not merge
+   merely because the implementation exists. After #4 lands and any revised
+   dependencies are settled, #5, #8 and #14 are the next frontier; work one task
+   at a time unless parallel implementation is requested.
 6. Housekeeping before/with build: re-cite the prototype's illustrative inline
    requirement IDs precisely, and reconcile the remaining non-affected v1 IDs
    (deferred out of spec #3; tracked in the reconciliation doc).
@@ -148,8 +169,10 @@ Published to GitHub Issues on `kunalagarwal0210/Customer-Feedback-360`, all labe
   - #13 Metrics & dashboards *(#10, #11)*
   - #14 Admin settings, audit log & staff auth *(#4)*
 
-Starting frontier: **#4**, then **{#5, #8, #14}** in parallel. The stack is not
-pinned — ticket #4 selects it and records the decision in `README.md` and `docs/adr/`.
+Current frontier: **#4 implemented, awaiting completion/merge of PR #16**, then
+**{#5, #8, #14}** become unblocked. The selected stack is documented in the
+foundation branch's `README.md` and `docs/adr/0001-stack.md`; those files have not
+yet landed on `main`. Revisit the plan when the user supplies the proposed changes.
 
 ## Verification and repository status at handoff
 
@@ -161,8 +184,18 @@ latest-response NPS and overall-only low-score case triggering. These checks
 do **not** establish that all prototype flows are complete or correct. Temporary
 test and rendering files were removed.
 
-At handoff, `main` is clean and all prior work is committed and pushed: the v2 PRD
-files, the reconciled prototype, `AGENTS.md`, local skills and `docs/` are tracked,
-and the reconciliation branch is merged (PR #2) and deleted. This HANDOFF update is
-the only uncommitted change; commit it when convenient. Recheck `git status` at the
-start of the next session because the working tree may have changed.
+Foundation verification is **reported by PR #16, not rerun in this handoff update**:
+19 Vitest tests passed and the production build compiled with five prerendered
+routes (a non-blocking Manrope font-link warning was reported). The PR description
+reports an independent cold review and a follow-up clarification of `canView`.
+GitHub has no submitted PR reviews; its Vercel status and Vercel Preview Comments
+check both show success. These checks do not replace the pending live browser
+verification of either the shell or the reconciled prototype.
+
+On 18 December, after `git fetch origin`, local `main` matched `origin/main` at
+`5c17a28`; the handoff was stale in content, not behind its remote version.
+The primary worktree had no tracked edits and had untracked `docs/superpowers/`
+content, which must be preserved. The foundation worktree was clean and matched
+`origin/feat/foundation` at `0694085`. This handoff correction is on
+`docs/foundation-handoff`, branched from `origin/main`; it does not merge or alter
+the foundation implementation. Recheck Git and PR status at the next session.
