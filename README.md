@@ -1,10 +1,44 @@
-# Customer Feedback 360
+# Feedback Pulse
 
-A base for new projects, built around a reusable **design system** — a complete
-visual language (color, type, spacing, shape, motion, components) captured as
-drop-in tokens.
+A company-wide, AI-assisted CSAT and NPS platform for IT project and BPS service
+feedback — survey creation, audience management, recurring distribution,
+responses, closed-loop cases, and consolidated reporting. Built on the reusable
+**design system** in `design/`.
 
-Start here before writing any UI, so every new app shares one consistent look.
+See `Feedback Pulse PRD v2.0.md` for the product, and `docs/HANDOFF.md` for
+current progress.
+
+---
+
+## Stack
+
+- **Next.js** (App Router) + **React** + **TypeScript** (strict)
+- **Tailwind CSS v4** (CSS-first), wired to `design/tokens.css`
+- **Vitest** for the pure domain rules engine (`src/engine/`)
+- **PostgreSQL** + **Drizzle** is the chosen durable store — documented but not
+  yet wired; the app currently runs on an in-memory, fixture-seeded repository
+  (see `docs/adr/0001-stack.md`).
+
+The business logic lives in a pure, framework-free **domain rules engine** under
+`src/engine/` (no framework/DB/env/network imports); the UI is a thin renderer.
+
+## Prerequisites
+
+- Node **24** (`.nvmrc`) and npm
+- Copy `.env.example` to `.env.local` and fill in values as needed. Never commit
+  real secrets.
+
+## Commands
+
+```bash
+npm install     # install dependencies
+npm run dev     # start the dev server (http://localhost:3000)
+npm run build   # production build
+npm run start   # serve the production build
+npm run test    # run the Vitest engine tests
+npm run lint     # ESLint
+npm run format   # Prettier
+```
 
 ---
 
