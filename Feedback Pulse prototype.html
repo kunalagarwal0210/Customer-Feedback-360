@@ -584,6 +584,10 @@ main{flex:1;min-width:0;padding:30px 40px 140px}
 .optcard .iw{width:44px;height:44px;border-radius:13px;background:var(--surface-7);color:var(--accent);display:grid;place-items:center}
 .optcard b{font-size:16px;letter-spacing:-.02em}
 .optcard span{font-size:13px;color:var(--muted)}
+.optcard.sm{padding:13px 15px;gap:7px;border-radius:15px}
+.optcard.sm .iw{width:34px;height:34px;border-radius:10px}
+.optcard.sm .iw .ico{width:18px;height:18px}
+.optcard.sm b{font-size:14.5px}
 
 /* rule builder */
 .rule{display:grid;grid-template-columns:minmax(0,1fr) 150px 36px;gap:10px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--surface-2);margin-bottom:10px}
@@ -1321,55 +1325,62 @@ function lastWaveThemes(engId){
   return HEAT_THEMES.map(t=>({t,...calcTheme(list,t)})).filter(x=>x.n>=minN()).sort((a,b)=>a.pct-b.pct);
 }
 ROUTES.create = function(){
-  const opts = [['ai','spark','Create with AI','The assistant drafts from the theme library.','Recommended'],['tpl','template','From a template','Start from a governed org template.'],['copy','copy','Copy a survey','Reuse one of your surveys.'],['blank','edit','Start blank','Pick themes and questions yourself.']];
+  const opts = [['ai','spark','Create with AI','Recommended'],['tpl','template','From a template',''],['copy','copy','Copy a survey',''],['blank','edit','Start blank','']];
+  return `
+  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}New survey</div><h1>Create a survey</h1><div class="sub">Pick how you want to start.</div></div></div>
+  <div class="grid4">${opts.map(([k,i,t,b])=>`<button class="optcard sm" data-a="createOpen" data-v="${k}" style="text-align:left"><span class="flexsb"><span class="iw">${ic(i)}</span>${b?`<span class="pill acc">${b}</span>`:''}</span><b>${t}</b></button>`).join('')}</div>`;
+};
+function openCreateWizard(){
+  const m=S.cw.mode, step=S.cw.step||1;
   const engs = ENGAGEMENTS.filter(e=>DEPT[e.dept].bu===S.ai.bu);
-  if(!engs.find(e=>e.id===S.ai.eng)) S.ai.eng = engs[0].id;
-  const lw = lastWaveThemes(S.ai.eng);
-  let body='';
-  if(S.createMode==='ai') body = `
-   <div class="card hero" style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px">
-    <div>
-      <div class="eyebrow">${ic('spark','xs')} AI survey assistant</div><h2 style="font-size:22px;font-weight:800;letter-spacing:-.03em;margin:6px 0 16px">What do you want to learn?</h2>
-      <div class="grid2">
+  if(!engs.find(e=>e.id===S.ai.eng)) S.ai.eng=engs[0].id;
+  let title='New survey', body='', foot='';
+  if(m==='ai'){
+    title='Create with AI';
+    if(step===1){
+      body=`<div class="grid2">
         <div class="field"><span class="flabel">Business</span>${seg('aiBu',['IT','BPS'],S.ai.bu)}</div>
         <div class="field"><span class="flabel">Survey type</span>${sel('aiType',['Periodic service','Relationship','Project milestone','Project closure','Pulse'],S.ai.type,'style="width:100%"')}</div>
         <div class="field"><span class="flabel">Engagement</span>${sel('aiEng',engs.map(e=>[e.id,e.name+' · '+DEPT[e.dept].name]),S.ai.eng,'style="width:100%"')}</div>
         <div class="field"><span class="flabel">Accounts</span>${sel('aiAcc',['Group companies'],S.ai.acc,'style="width:100%"')}</div>
         <div class="field"><span class="flabel">Stakeholders</span>${sel('aiLevel',['Decision makers & influencers','Decision makers only','All stakeholders'],S.ai.level,'style="width:100%"')}</div>
         <div class="field"><span class="flabel">Length</span>${seg('aiLen',['Under 2 minutes','Under 3 minutes','Under 5 minutes'],S.ai.len)}</div>
-      </div>
-      <div class="field"><label class="lbl" for="aiPrompt">Describe the survey in your own words</label><textarea id="aiPrompt" class="textarea" data-in="aiPrompt" rows="4">${esc(S.ai.prompt)}</textarea><div class="hint">The assistant maps your words to approved themes.</div></div>
-      <div class="row"><button class="btn pri" data-a="aiGenerate">${ic('spark')} Draft my survey</button><span class="small muted">Nothing is sent to clients until you schedule it.</span></div>
-    </div>
-    <div class="stack">
-      <div class="card tint flat"><h3>${ic('book','sm')} How the assistant works</h3><ul class="checklist">
-        <li><span class="ok">${ic('check','sm')}</span><span><b>Library first.</b> Uses approved questions on standard scales so scores stay comparable; new questions are labelled and must be mapped to a theme.</span></li>
-        <li><span class="ok">${ic('check','sm')}</span><span><b>Org rules built in.</b> Locked core questions (NPS, overall CSAT) and your length limit.</span></li>
-        <li><span class="ok">${ic('check','sm')}</span><span><b>Explains itself.</b> Every suggestion says why; you accept or ignore.</span></li>
-        <li><span class="ok">${ic('check','sm')}</span><span><b>Never publishes.</b> You review, test and schedule.</span></li></ul></div>
-      <div class="card tint flat"><h3>${ic('chart','sm')} Context it will use <span class="meta">${esc(ENG[S.ai.eng].name)}</span></h3>
-        ${lw.length?`<div class="small muted mb8">Theme scores, last two quarters (average / 5):</div><div class="bars">${lw.slice(0,4).map(x=>barRow(themeName(x.t),x.mean,x.n,5,x.n<5?'Small sample':'')).join('')}</div><div class="small mt12"><b>Lowest:</b> ${themeName(lw[0].t)} (${lw[0].mean.toFixed(2)}/5). The assistant will suggest covering it.</div>`:'<div class="small muted">No previous waves for this engagement — the assistant will use the template defaults.</div>'}
-      </div>
-    </div>
-   </div>`;
-  else if(S.createMode==='tpl') body = `<div class="grid3">${TEMPLATES.map(t=>templateCard(t)).join('')}</div>`;
-  else if(S.createMode==='copy') body = `<div class="card" style="padding:6px 10px"><table class="tbl"><thead><tr><th>Survey</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${S.surveys.filter(s=>s.dept===(me().scope||s.dept)).map(s=>`<tr><td><b>${esc(s.name)}</b><div class="xsmall muted">${s.engs.map(e=>ENG[e].name).join(', ')}</div></td><td class="small">${esc(s.type)}</td><td>${statusPill(s.status)}</td><td class="r"><button class="btn sec xs" data-a="copySurvey" data-v="${s.id}">${ic('copy','xs')} Copy</button></td></tr>`).join('')}</tbody></table></div>`;
-  else body = `<div class="card hero" style="max-width:640px"><h3>Start blank</h3><p class="small muted mt0">Starts with the locked core questions (NPS and CSAT). Add themes in the builder.</p><div class="row"><button class="btn pri" data-a="blankSurvey">${ic('arrow')} Open the builder</button></div></div>`;
-  return `
-  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}New survey</div><h1>Create a survey</h1><div class="sub">Pick how you want to start.</div></div></div>
-  <div class="grid4" style="margin-bottom:18px">${opts.map(([k,i,t,d,b])=>`<button class="optcard" data-a="createMode" data-v="${k}" aria-pressed="${S.createMode===k}" style="text-align:left"><span class="flexsb"><span class="iw">${ic(i)}</span>${b?`<span class="pill acc">${b}</span>`:''}</span><b>${t}</b><span>${d}</span></button>`).join('')}</div>
-  ${body}`;
-};
+      </div>`;
+      foot=`<button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="cwNext">Next ${ic('arrow','sm')}</button>`;
+    } else {
+      body=`<div class="field"><label class="lbl" for="aiPrompt">Describe the survey in your own words</label><textarea id="aiPrompt" class="textarea" data-in="aiPrompt" rows="4">${esc(S.ai.prompt)}</textarea><div class="hint">The assistant maps your words to approved themes.</div></div>`;
+      foot=`<button class="btn sec sm" data-a="cwBack">${ic('back','sm')} Back</button><button class="btn pri sm" data-a="aiGenerate">${ic('spark','sm')} Draft my survey</button>`;
+    }
+  } else if(m==='tpl'){
+    title='From a template';
+    body=`<div class="grid2">${TEMPLATES.map(t=>templateCard(t)).join('')}</div>`;
+    foot=`<button class="btn sec sm" data-a="x">Cancel</button>`;
+  } else if(m==='copy'){
+    title='Copy a survey';
+    const rows=S.surveys.filter(s=>s.dept===(me().scope||s.dept)).map(s=>`<tr><td><b>${esc(s.name)}</b><div class="xsmall muted">${s.engs.map(e=>ENG[e].name).join(', ')}</div></td><td class="small">${esc(s.type)}</td><td>${statusPill(s.status)}</td><td class="r"><button class="btn sec xs" data-a="copySurvey" data-v="${s.id}">${ic('copy','xs')} Copy</button></td></tr>`).join('');
+    body=`<table class="tbl"><thead><tr><th>Survey</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    foot=`<button class="btn sec sm" data-a="x">Cancel</button>`;
+  } else {
+    title='Start blank';
+    body=`<p class="small muted">Starts with the locked core questions (NPS and CSAT). Add themes in the builder.</p>`;
+    foot=`<button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="blankSurvey">${ic('arrow','sm')} Open the builder</button>`;
+  }
+  const stepLabel = m==='ai'?`<span class="xsmall muted">Step ${step} of 2</span>`:'';
+  openModal(`<div class="flexsb" style="align-items:center"><div class="eyebrow">New survey</div>${stepLabel}</div><h2 style="margin:4px 0 14px">${title}</h2>${body}<div class="acts">${foot}</div>`, true);
+}
 function templateCard(t){ return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="flexsb"><span class="pill acc">${esc(t.bu==='Both'?'IT & BPS':t.bu)}</span><span class="xsmall muted">${t.usage} surveys · ${t.rr}% resp.</span></div><b style="font-size:16px;letter-spacing:-.02em">${esc(t.name)}</b><div class="small muted">${esc(t.type)} · ${esc(t.cadence)} · ≈ ${t.mins} min · ${t.qs.length} questions</div><div>${t.themes.map(c=>`<span class="pill" style="margin:0 4px 4px 0">${c==='OVR'?ic('lock','xs')+' ':''}${themeName(c)}</span>`).join('')}</div><div class="row mt8" style="margin-top:auto"><button class="btn pri sm" data-a="useTemplate" data-v="${t.id}">Use template</button><button class="btn ghost sm" data-a="previewTemplate" data-v="${t.id}">${ic('eye','sm')} Preview</button></div></div>`; }
-A.createMode = el=>{ S.createMode=el.dataset.v; rerender(); };
-A.aiBu = el=>{ S.ai.bu=el.dataset.v; S.ai.type = S.ai.bu==='IT'?'Project milestone':'Periodic service'; rerender(); };
-A.aiLen = el=>{ S.ai.len=el.dataset.v; rerender(); };
+A.createOpen = el=>{ S.cw={mode:el.dataset.v, step:1}; openCreateWizard(); };
+A.cwNext = ()=>{ S.cw.step=2; openCreateWizard(); };
+A.cwBack = ()=>{ S.cw.step=1; openCreateWizard(); };
+A.aiBu = el=>{ S.ai.bu=el.dataset.v; S.ai.type = S.ai.bu==='IT'?'Project milestone':'Periodic service'; if(S.cw) return openCreateWizard(); rerender(); };
+A.aiLen = el=>{ S.ai.len=el.dataset.v; if(S.cw) return openCreateWizard(); rerender(); };
 CH.aiType = el=>{ S.ai.type=el.value; };
-CH.aiEng = el=>{ S.ai.eng=el.value; rerender(); };
+CH.aiEng = el=>{ S.ai.eng=el.value; if(S.cw) return; rerender(); };
 CH.aiAcc = el=>{ S.ai.acc=el.value; };
 CH.aiLevel = el=>{ S.ai.level=el.value; };
 IN.aiPrompt = el=>{ S.ai.prompt=el.value; };
 A.aiGenerate = ()=>{
+  S.cw=null;
   const focus = detectThemes(S.ai.prompt);
   const lw = lastWaveThemes(S.ai.eng);
   const steps = [
@@ -1426,10 +1437,10 @@ function draftFromTemplate(t){
   const close = secs.findIndex(s=>s.theme==='CLOSE'); if(close>-1) secs.push(secs.splice(close,1)[0]);
   return {id:'S-110', name:t.name+' — draft', type:t.type, bu, dept:me().scope||(bu==='IT'?'ERP':'FNA'), acc:'Group companies', eng:bu==='IT'?'SAP':'AP', conf:'Internal stakeholders', langs:['English'], status:'Draft', version:1, ignored:{}, sections:secs, src:'Template'};
 }
-A.useTemplate = el=>{ S.draft = draftFromTemplate(TEMPLATES.find(t=>t.id===el.dataset.v)); S.b={sel:null,tab:'ai'}; closeModal(); go('builder'); toast('Template loaded. Core questions are locked; everything else is editable.'); };
+A.useTemplate = el=>{ S.draft = draftFromTemplate(TEMPLATES.find(t=>t.id===el.dataset.v)); S.b={sel:null,tab:'ai'}; S.cw=null; closeModal(); go('builder'); toast('Template loaded. Core questions are locked; everything else is editable.'); };
 A.previewTemplate = el=>{ const t=TEMPLATES.find(x=>x.id===el.dataset.v); openModal(`<div class="eyebrow">Template preview</div><h2>${esc(t.name)}</h2><p class="small muted">${esc(t.type)} · ${esc(t.cadence)} · ≈ ${t.mins} min</p><ol class="small" style="padding-left:18px">${t.qs.map(id=>{const l=S.library.find(x=>x.id===id);return `<li style="margin-bottom:6px">${esc(fillText(l.text))} <span class="pill">${themeName(l.theme)}</span>${l.core?' <span class="pill acc">'+ic('lock','xs')+' core</span>':''}</li>`}).join('')}</ol><div class="acts"><button class="btn sec sm" data-a="x">Close</button><button class="btn pri sm" data-a="useTemplate" data-v="${t.id}">Use template</button></div>`); };
-A.copySurvey = el=>{ const s=S.surveys.find(x=>x.id===el.dataset.v); const t=TEMPLATES.find(x=>x.type===s.type)||TEMPLATES[0]; S.draft=draftFromTemplate(t); S.draft.name='Copy of '+s.name; S.draft.src='Copy'; go('builder'); toast('Copied. The source survey is linked for trend continuity.'); };
-A.blankSurvey = ()=>{ S.draft={id:'S-110',name:'Untitled survey',type:'Periodic service',bu:'BPS',dept:me().scope||'FNA',acc:'Group companies',eng:'AP',conf:'Internal stakeholders',langs:['English'],status:'Draft',version:1,ignored:{},sections:[{theme:'OVR',qs:[{...mkQ('OVR-NPS'),core:false},{...mkQ('OVR-CSAT'),core:false}]}],src:'Blank'}; go('builder'); };
+A.copySurvey = el=>{ const s=S.surveys.find(x=>x.id===el.dataset.v); const t=TEMPLATES.find(x=>x.type===s.type)||TEMPLATES[0]; S.draft=draftFromTemplate(t); S.draft.name='Copy of '+s.name; S.draft.src='Copy'; closeModal(); S.cw=null; go('builder'); toast('Copied. The source survey is linked for trend continuity.'); };
+A.blankSurvey = ()=>{ S.draft={id:'S-110',name:'Untitled survey',type:'Periodic service',bu:'BPS',dept:me().scope||'FNA',acc:'Group companies',eng:'AP',conf:'Internal stakeholders',langs:['English'],status:'Draft',version:1,ignored:{},sections:[{theme:'OVR',qs:[{...mkQ('OVR-NPS'),core:false},{...mkQ('OVR-CSAT'),core:false}]}],src:'Blank'}; closeModal(); S.cw=null; go('builder'); };
 function fillText(t){ const d=S.draft; const eng = d?ENG[d.eng]:ENG.AP; return t.replace('{team}', eng.dept==='FNA'||DEPT[eng.dept].bu==='BPS'?'our '+eng.name+' team':'our '+eng.name+' team').replace('{service}', eng.name).replace('{period}', d&&/Project/.test(d.type)?'phase':'month'); }
 
 /* ---------------- BUILDER ---------------- */
