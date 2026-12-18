@@ -19,12 +19,15 @@ four/five-template ambiguity and per-response-only cases are superseded.
 
 ## Grill-me round 1 decisions
 
+This records round 1 only. Later rounds changed some answers; use the latest
+round below or the editable PRD as the current source.
+
 - Q1–Q4 accepted: Customer is the employee-only role; staff also have Talk to
   Wani. Templates use the same theme-by-department structure as AI creation.
   Each valid department rating has equal weight in the pooled theme mean, with
   department breakdowns and valid-rating/distinct-respondent counts. Probes use
   1–2 department ratings after theme completion, follow display order, identify
-  the department and share a survey-wide cap of two with eligible overall probes.
+  the department and share a survey-wide cap of two with eligible department NPS/CSAT probes.
 - Q5 replaced: remove confidentiality selection from respondents. Surveys created
   from the CEO profile are visible only to that profile in management views.
   Derived-data/case routing details remain to be resolved.
@@ -49,15 +52,16 @@ four/five-template ambiguity and per-response-only cases are superseded.
 
 ## Grill-me round 2 decisions
 
+This records round 2 only; rounds 3–5 refine it where noted.
+
 - Q1 accepted: CEO-created survey isolation includes responses, cases, insights,
   exports and dashboard contributions; invited respondents can submit their forms.
 - Q2 accepted: at most one case per affected department per submitted response.
   Combine reasons across themes/questions; other responses produce separate cases.
 - Q3 accepted: department ratings 1–2 or attributed negative feedback trigger a
   case. Rating 3/N/A alone does not. This replaces the earlier probe-only rule.
-- Q4 clarified: departments come only from the selected existing list; no new
-  department is recommended. Attribution of an overall-only trigger remains open;
-  this answer does not itself approve the previously proposed triage route.
+- Q4 was superseded in round 3 when NPS/CSAT became department-level. Department
+  choices still come only from the selected existing list.
 - Q5 accepted: ordinary survey creator owns department cases until authorised
   reassignment. Department attribution grants no new access. Talk to Wani starts
   with CEO Office; CEO-created surveys preserve CEO-only scope.
@@ -71,11 +75,14 @@ four/five-template ambiguity and per-response-only cases are superseded.
   text but no raw audio in this phase.
 - Q9 accepted: edit theme wording, reorder themes and change departments before
   send; fixed rating structure, no extra free-form types/conditional branches.
-  Optional overall NPS/CSAT remain.
+  Optional department NPS/CSAT remain.
 
 ## Earlier intake history
 
 ## Grill-me round 3 decisions
+
+Round 4 further defines where department NPS/CSAT appear and how comments are
+assigned. Use those later answers where they add detail.
 
 These supersede conflicting earlier notes, especially survey-wide NPS/CSAT.
 
@@ -108,10 +115,10 @@ These supersede conflicting earlier notes, especially survey-wide NPS/CSAT.
 - Q2 accepted: leadership NPS uses each person's latest valid answer for each
   department in the selected period; CSAT counts all valid answers. Individual
   survey results remain intact.
-- Q3 replaced: AI classifies theme comments using departments from the selected
-  list. Do not require respondents to select comment departments. If AI cannot
-  identify the department, park the comment with CEO Office for triage. The
-  exception for CEO-created private surveys is still to be decided.
+- Q3 refined in round 5: AI classifies theme comments using departments from the
+  selected list. Do not require respondents to select comment departments. If AI
+  cannot identify a department, CEO Office reviews ordinary surveys; the creating
+  CEO reviews CEO-created surveys.
 - Q4 accepted: email and WhatsApp for the same recipient/send share one response;
   submission through either channel stops reminders on both and counts once.
 - Q5 accepted: one theme per screen, department ratings, comment box, Back/Next
@@ -219,52 +226,22 @@ Waani
 The mappings for {{1}} and {{2}} need to be specified. The form link must use the
 recipient's own invitation when connected delivery is implemented.
 
-## Material changes from PRD v2
+## Material changes from PRD v2 (preliminary intake summary; superseded)
 
-- Replace the current workspace roles and define a new access matrix; a role
-  picker in foundation PR #16 is not authorization or authentication.
-- Retain a theme-and-description library; remove the question bank and linked
-  library questions. The earlier proposed persona replacement is superseded.
-- Change survey answers to theme-by-department ratings. Distinguish the department
-  being rated from the respondent's department, and preserve both in reporting.
-  Reconcile theme aggregation, counts and historical comparison before implementation.
-- Provide saved/pre-created audiences filtered from available contacts. WelPRO
-  integration is Phase 2; current contact provisioning remains a parked decision.
-- Move wave-based distribution to Phase 2; reconcile existing P1 recurrence,
-  wave-versioning and pilot acceptance criteria rather than silently deleting them.
-- Extend automatic cases beyond overall NPS/CSAT thresholds to negative feedback.
-  Recommended rule, pending confirmation: one case per response, combining all
-  qualifying score and sentiment reasons, with a visible trigger explanation.
-- Add voice and inbound email alongside survey responses. They need their own
-  completion rules; the current form-submission rule cannot simply be reused.
-  Voice and email must not inflate survey response-rate denominators or count as
-  numeric NPS/CSAT answers without actual valid ratings.
-- Keep SSO and the other explicitly listed enterprise integrations in Phase 2;
-  separately resolve providers for current email/WhatsApp distribution.
-- Restrict confidential responses to CEO even though CEO Office has organisation-wide
-  access. Apply that restriction to details, AI followups, linked cases, exports
-  and source drill-downs; rules for de-identified aggregates remain to be defined.
-- Add employee-originated cases for complaints, appreciation and concerns through
-  Talk to Wani, separate from survey-triggered negative-feedback cases.
-- Add CEO health scores without changing existing NPS/CSAT definitions until
-  the new score formulas have been agreed.
+This was an early impact list, not a statement of current open decisions. Current
+case triggers/grouping, pooled theme scoring, role scope, confidentiality removal,
+probe policy and department NPS/CSAT are settled in grill-me rounds 1–5 and the
+editable PRD. The role picker in foundation PR #16 still does not provide
+authorization. Reconcile requirement IDs, prototype, tickets and PDF before
+implementing these changes.
 
 ## Original parked decisions (historical; see later round answers)
 
-1. Customer/employee role mapping and assignment of confidential cases. Staff
-   scopes, administration rights and respondent-selected confidentiality are confirmed above.
-2. Phase 1 delivery/contact/voice providers while enterprise integrations remain
-   Phase 2. Recurrence is confirmed in the current phase; wave-based sharing and
-   validation against previously sent surveys are deferred.
-3. Probe limits, template-route behavior and theme/department reporting definitions.
-4. Negative-sentiment case policy, deduplication and standalone case ownership.
-   Talk to Wani logs appreciation as well as complaints; do not restrict it to negatives.
-5. CEO design and health-score definitions, to follow from the user.
-6. Four versus five templates, final Distribution list/segment naming, availability
-   of AI classification/admin consolidation from the initial request, and whether
-   DL-refresh suggestions remain outside the simplified Home view.
-7. Approved assistant visual and final Waani/Wani spelling. Preserve the fixed
-   WhatsApp copy until the user changes it.
+Most original questions were settled in grill-me rounds 1–5. Still deferred:
+specific P1 channel/provider and sender setup, AI budget/support, submitted-text
+retention, approved Waani visual, and the CEO dashboard design and score formulas.
+Phase 2 email-ingestion details and integrations remain outside current
+implementation. Do not treat the initial parked questions as open requirements.
 
 ## Follow-through
 
