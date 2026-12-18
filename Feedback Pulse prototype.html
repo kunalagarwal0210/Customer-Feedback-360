@@ -1106,7 +1106,7 @@ function filterR(f={}){
     return true;
   });
 }
-function calcNps(list){ // latest NPS answer per contact (rule A3)
+function calcNps(list){ // latest NPS answer per contact
   const seen=new Set(); let p=0,d=0,n=0;
   for(const r of [...list].sort((a,b)=>b.date-a.date)){ if(r.nps==null) continue; if(seen.has(r.contact)) continue; seen.add(r.contact); n++; if(r.nps>=9)p++; else if(r.nps<=6)d++; }
   return {n, score: n? Math.round((p-d)/n*100):null, p, d, pa:n-p-d};
@@ -1238,7 +1238,7 @@ ROUTES.home = function(){
     {d:'07 Jan 2027',n:'Record-to-report — monthly review',o:'Rohit Desai',c:'~'+audience(S.segments[1].rules.map(r=>({...r,op:'any'}))).ok.length,mine:true},
   ];
   return `
-  <div class="ph"><div><div class="eyebrow">Home · ${esc(m.title)}</div><h1>Good evening, ${esc(m.name.split(' ')[0])}</h1><div class="sub">Here's what needs you today. Prototype clock: 16 Dec 2026, 19:00 IST. Your data scope is BPS · Finance &amp; Accounts.</div></div>
+  <div class="ph"><div><div class="eyebrow">Home · ${esc(m.title)}</div><h1>Good evening, ${esc(m.name.split(' ')[0])}</h1><div class="sub">Here's what needs you today.</div></div>
   <div class="acts"><button class="btn sec sm" data-a="go" data-v="dashboard">${ic('chart','sm')} My dashboard</button><button class="btn pri" data-a="go" data-v="create">${ic('spark')} Create a survey</button></div></div>
   <div class="panel mb12" style="margin-bottom:18px"><div class="eyebrow">Prototype · main flow</div><h2>From a one-line brief to a closed loop.</h2><p>Walk through the P1 flow: describe a survey and let AI draft it from the theme library, fix what the quality check flags, pick a reusable segment, schedule recurring waves, answer as a client (with AI follow-up probes), close the case, then see it land in text insights and the leadership view.</p><div class="row mt16"><button class="btn sm" style="background:#fff;color:var(--panel)" data-a="go" data-v="create">${ic('play','sm')} Start the walkthrough</button><button class="btn sm" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)" data-a="role" data-v="lead">See it as leadership</button></div></div>
   <div class="grid4 mb12" style="margin-bottom:18px">
@@ -1267,7 +1267,7 @@ function homeAdmin(){
   const byDept = DEPTS.map(d=>{ const combos=[]; ENGAGEMENTS.filter(e=>e.dept===d.id).forEach(e=>ACCOUNTS.forEach(a=>{ if(accServices(a).includes(e.id)) combos.push(e.id+'|'+a.id); })); const done=new Set(S.responses.filter(r=>r.q===CURQ&&r.dept===d.id).map(r=>r.eng+'|'+r.acc)); const cov=combos.filter(k=>done.has(k)).length; return {d,pct:Math.round(cov/combos.length*100),cov,tot:combos.length,rr:[38,46,33,41,52,37][DEPTS.indexOf(d)]};});
   const acc = {TIM:88,QUA:84,COM:81,RES:86,EXP:91,VAL:77,OWN:79};
   return `
-  <div class="ph"><div><div class="eyebrow">CX programme office</div><h1>Programme health</h1><div class="sub">Coverage, response rates, survey fatigue and AI quality across IT and BPS (RPT-016).</div></div>
+  <div class="ph"><div><div class="eyebrow">CX programme office</div><h1>Programme health</h1><div class="sub">Coverage, response rates and AI quality across IT and BPS.</div></div>
   <div class="acts"><button class="btn sec sm" data-a="go" data-v="admin">${ic('sliders','sm')} Settings</button><button class="btn pri sm" data-a="go" data-v="library">${ic('book','sm')} Theme library</button></div></div>
   <div class="grid4" style="margin-bottom:18px">
     ${tile('Account × engagement coverage', Math.round(byDept.reduce((a,x)=>a+x.cov,0)/byDept.reduce((a,x)=>a+x.tot,0)*100), '%', `${byDept.reduce((a,x)=>a+x.cov,0)} of ${byDept.reduce((a,x)=>a+x.tot,0)} pairs had a wave this quarter`, 'up','target')}
@@ -1280,7 +1280,7 @@ function homeAdmin(){
     <div class="card"><h3>Response rate by department <span class="meta">completed ÷ delivered</span></h3><div class="bars">${byDept.map(x=>barRow(x.d.name, x.rr, null, 100, x.d.bu)).join('')}</div></div>
   </div>
   <div class="grid2 mt16">
-    <div class="card"><h3>${ic('spark','sm')} Theme-tagging agreement with reviewers <span class="meta">target ≥ 80% (TXT-009)</span></h3><div class="bars">${Object.entries(acc).map(([k,v])=>`<div class="bar"><span class="l">${themeName(k)}</span><div class="track"><div class="fill" style="width:${v}%;${v<80?'background:var(--warn-ink)':''}"></div></div><span class="n">${v}%<small>sample 40</small></span></div>`).join('')}</div>
+    <div class="card"><h3>${ic('spark','sm')} Theme-tagging agreement with reviewers <span class="meta">target ≥ 80%</span></h3><div class="bars">${Object.entries(acc).map(([k,v])=>`<div class="bar"><span class="l">${themeName(k)}</span><div class="track"><div class="fill" style="width:${v}%;${v<80?'background:var(--warn-ink)':''}"></div></div><span class="n">${v}%<small>sample 40</small></span></div>`).join('')}</div>
       <div class="alert warn mt12">${ic('alert','sm')}<div>Value &amp; business impact and Ownership are below target.<span> Review 40 corrected tags and update the theme examples.</span></div></div></div>
     <div class="card"><h3>${ic('shield','sm')} Recent audit events</h3><ul class="list-plain small">
       <li><span class="pill">Config</span><span style="flex:1">Minimum sample changed 3 → 5 (reason: leadership reporting)</span><span class="xsmall muted">12 Dec</span></li>
@@ -1304,7 +1304,7 @@ ROUTES.surveys = function(){
   const st = S.surveyStatus||'All';
   const shownList = st==='All'?list:list.filter(s=>s.status===st);
   return `
-  <div class="ph"><div><div class="eyebrow">Surveys</div><h1>Surveys</h1><div class="sub">Every survey carries its business, account, engagement and type, so results roll up into dashboards automatically.</div></div>
+  <div class="ph"><div><div class="eyebrow">Surveys</div><h1>Surveys</h1><div class="sub">Results roll up into dashboards automatically.</div></div>
   <div class="acts">${S.role!=='lead'?`<button class="btn sec sm" data-a="go" data-v="templates">${ic('template','sm')} From template</button><button class="btn pri" data-a="go" data-v="create">${ic('spark')} Create a survey</button>`:''}</div></div>
   ${S.role==='owner'?`<div class="tabs"><button data-a="surveysTab" data-v="mine" ${S.surveysTab==='mine'?'aria-current="page"':''}>My surveys</button><button data-a="surveysTab" data-v="scope" ${S.surveysTab==='scope'?'aria-current="page"':''}>My department</button></div>`:''}
   <div class="flexsb mb12">${seg('surveyStatus',['All','Live','Scheduled','Draft','Closed'],st)}<span class="small muted">${shownList.length} surveys</span></div>
@@ -1321,7 +1321,7 @@ function lastWaveThemes(engId){
   return HEAT_THEMES.map(t=>({t,...calcTheme(list,t)})).filter(x=>x.n>=minN()).sort((a,b)=>a.pct-b.pct);
 }
 ROUTES.create = function(){
-  const opts = [['ai','spark','Create with AI','Describe what you want to learn; the assistant drafts from the theme library.','Recommended'],['tpl','template','From a template','Start from a governed org template with locked core questions.'],['copy','copy','Copy a survey','Reuse one of your surveys, with or without its audience and schedule.'],['blank','edit','Start blank','Pick themes and questions yourself.']];
+  const opts = [['ai','spark','Create with AI','The assistant drafts from the theme library.','Recommended'],['tpl','template','From a template','Start from a governed org template.'],['copy','copy','Copy a survey','Reuse one of your surveys.'],['blank','edit','Start blank','Pick themes and questions yourself.']];
   const engs = ENGAGEMENTS.filter(e=>DEPT[e.dept].bu===S.ai.bu);
   if(!engs.find(e=>e.id===S.ai.eng)) S.ai.eng = engs[0].id;
   const lw = lastWaveThemes(S.ai.eng);
@@ -1338,7 +1338,7 @@ ROUTES.create = function(){
         <div class="field"><span class="flabel">Stakeholders</span>${sel('aiLevel',['Decision makers & influencers','Decision makers only','All stakeholders'],S.ai.level,'style="width:100%"')}</div>
         <div class="field"><span class="flabel">Length</span>${seg('aiLen',['Under 2 minutes','Under 3 minutes','Under 5 minutes'],S.ai.len)}</div>
       </div>
-      <div class="field"><label class="lbl" for="aiPrompt">Describe the survey in your own words</label><textarea id="aiPrompt" class="textarea" data-in="aiPrompt" rows="4">${esc(S.ai.prompt)}</textarea><div class="hint">Mention what to focus on (e.g. turnaround, accuracy, updates). The assistant maps your words to approved themes.</div></div>
+      <div class="field"><label class="lbl" for="aiPrompt">Describe the survey in your own words</label><textarea id="aiPrompt" class="textarea" data-in="aiPrompt" rows="4">${esc(S.ai.prompt)}</textarea><div class="hint">The assistant maps your words to approved themes.</div></div>
       <div class="row"><button class="btn pri" data-a="aiGenerate">${ic('spark')} Draft my survey</button><span class="small muted">Nothing is sent to clients until you schedule it.</span></div>
     </div>
     <div class="stack">
@@ -1354,9 +1354,9 @@ ROUTES.create = function(){
    </div>`;
   else if(S.createMode==='tpl') body = `<div class="grid3">${TEMPLATES.map(t=>templateCard(t)).join('')}</div>`;
   else if(S.createMode==='copy') body = `<div class="card" style="padding:6px 10px"><table class="tbl"><thead><tr><th>Survey</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${S.surveys.filter(s=>s.dept===(me().scope||s.dept)).map(s=>`<tr><td><b>${esc(s.name)}</b><div class="xsmall muted">${s.engs.map(e=>ENG[e].name).join(', ')}</div></td><td class="small">${esc(s.type)}</td><td>${statusPill(s.status)}</td><td class="r"><button class="btn sec xs" data-a="copySurvey" data-v="${s.id}">${ic('copy','xs')} Copy</button></td></tr>`).join('')}</tbody></table></div>`;
-  else body = `<div class="card hero" style="max-width:640px"><h3>Start blank</h3><p class="small muted mt0">Your survey starts with the locked core questions (NPS and overall CSAT). Add themes from the library in the builder.</p><div class="row"><button class="btn pri" data-a="blankSurvey">${ic('arrow')} Open the builder</button></div></div>`;
+  else body = `<div class="card hero" style="max-width:640px"><h3>Start blank</h3><p class="small muted mt0">Starts with the locked core questions (NPS and CSAT). Add themes in the builder.</p><div class="row"><button class="btn pri" data-a="blankSurvey">${ic('arrow')} Open the builder</button></div></div>`;
   return `
-  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}New survey</div><h1>Create a survey</h1><div class="sub">Pick how you want to start. Every route ends in the same builder, quality checks and validation.</div></div></div>
+  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}New survey</div><h1>Create a survey</h1><div class="sub">Pick how you want to start.</div></div></div>
   <div class="grid4" style="margin-bottom:18px">${opts.map(([k,i,t,d,b])=>`<button class="optcard" data-a="createMode" data-v="${k}" aria-pressed="${S.createMode===k}" style="text-align:left"><span class="flexsb"><span class="iw">${ic(i)}</span>${b?`<span class="pill acc">${b}</span>`:''}</span><b>${t}</b><span>${d}</span></button>`).join('')}</div>
   ${body}`;
 };
@@ -1439,7 +1439,7 @@ const mmss = s => `${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s`;
 function quality(d){
   const qs = allQs(d); const issues=[]; let score=100;
   qs.filter(q=>q.double).forEach(q=>{score-=12; issues.push({k:'double',uid:q.uid,t:'Double-barrelled question',d:'Asks about two things at once, so a low score is ambiguous.'});});
-  qs.filter(q=>q.custom && !q.mapped).forEach(q=>{score-=8; issues.push({k:'unmapped',uid:q.uid,t:'AI-generated question not mapped to a theme',d:'Required before publishing (SB-020).'});});
+  qs.filter(q=>q.custom && !q.mapped).forEach(q=>{score-=8; issues.push({k:'unmapped',uid:q.uid,t:'AI-generated question not mapped to a theme',d:'Required before publishing.'});});
   const noNa = qs.filter(q=>(q.type==='rating'||q.type==='agree') && !q.na);
   if(noNa.length){ score-=Math.min(8,noNa.length*2); issues.push({k:'na',t:`${noNa.length} rating question${noNa.length>1?'s':''} without "Not applicable"`,d:'Respondents who cannot judge are forced to guess.'}); }
   const lim = {'Under 2 minutes':120,'Under 3 minutes':180,'Under 5 minutes':300}[S.ai.len]||180;
@@ -1528,11 +1528,11 @@ function rightPanel(){
     const sg = suggestions(d);
     body = `<div class="card ai"><h3>${ic('spark','sm')} Ask the assistant</h3>
       <div class="row" style="gap:6px;margin-bottom:10px">${['Make it shorter','Add a question on invoice accuracy','Write the invitation email'].map(c=>`<button class="chipsel" data-a="aiChip" data-v="${c}">${c}</button>`).join('')}</div>
-      <div class="hint mt0">The assistant proposes; you decide. Accepted changes are logged (AIC-011).</div></div>
+      <div class="hint mt0">The assistant proposes; you decide.</div></div>
       <div class="h3 mt16" style="margin:16px 0 10px">Suggestions <span class="pill acc">${sg.length}</span></div>
       ${sg.length?sg.map(s=>`<div class="sugg"><b>${esc(s.t)}</b><p>${esc(s.d)}</p><div class="row" style="gap:8px"><button class="btn pri xs" data-a="applySug" data-v="${s.k}" data-x="${s.v||s.uid||''}">${esc(s.btn)}</button><button class="btn ghost xs" data-a="ignoreSug" data-v="${s.k}">Ignore</button></div></div>`).join(''):`<div class="empty"><span class="big">✦</span><b>No open suggestions</b><span class="small">Quality score ${quality(d).score}/100. Preview it as a client, then continue to the audience.</span></div>`}`;
   } else if(t==='q'){
-    if(!sel) body = `<div class="empty"><span class="big">☝︎</span><span>Select a question to edit its settings and AI follow-up.</span></div>`;
+    if(!sel) body = `<div class="empty"><span class="big">☝︎</span><span>Select a question to edit it.</span></div>`;
     else body = qSettings(sel);
   } else {
     const ql = quality(d);
@@ -1561,7 +1561,7 @@ function qSettings(q){
     ${q.core?'':`<div class="toggle-row"><div class="t"><b>Required</b><span>Respondent must answer</span></div>${sw('qReq',q.required,q.uid)}</div>`}
     ${(q.type==='rating'||q.type==='agree')?`<div class="toggle-row"><div class="t"><b>"Not applicable" option</b><span>Recommended for ratings</span></div>${sw('qNa',q.na,q.uid)}</div>`:''}
   </div>
-  <div class="card mt12 ai"><h3>${ic('spark','sm')} AI follow-up <span class="meta">AIF-001…017</span></h3>
+  <div class="card mt12 ai"><h3>${ic('spark','sm')} AI follow-up <span class="meta"></span></h3>
     <div class="toggle-row" style="padding-top:0"><div class="t"><b>Probe this answer</b><span>${S.settings.aiFollow?'Ask 1–2 tailored questions when triggered':'Switched off by CX admin'}</span></div>${sw('fuOn',q.fu.on,q.uid,!S.settings.aiFollow)}</div>
     ${q.fu.on?`
     <div class="field mt8"><span class="flabel">Trigger when</span><div class="row" style="gap:8px">${q.type==='text'?'<span class="small">Answer is vague or negative</span>':`${sel('fuTrig',q.type==='nps'?[[6,'Score ≤ 6'],[7,'Score ≤ 7']]:[[2,'Rating ≤ 2'],[3,'Rating ≤ 3']],q.fu.trig,`data-v="${q.uid}"`)}<label class="check small"><input type="checkbox" data-ch="fuVague" data-v="${q.uid}" ${q.fu.vague?'checked':''}> or a vague / negative comment</label>`}</div></div>
@@ -1626,7 +1626,7 @@ A.addThemeGo = ()=>{ const d=S.draft; const ids=$$('.addq:checked').map(x=>x.val
 A.addQ = el=>{
   const d=S.draft; const t=el.dataset.v; const have=new Set(allQs(d).map(q=>q.lib));
   const libs=libFor(t,d.bu).filter(q=>!have.has(q.id));
-  openModal(`<div class="eyebrow">${esc(themeName(t))}</div><h2>Add a question</h2>${libs.length?`<span class="flabel">From the library</span>${libs.map(q=>`<label class="check mt8"><input type="radio" name="aq" value="${q.id}"> <span>${esc(fillText(q.text))} <span class="pill">${qTypeLabel(q.type)}</span></span></label>`).join('')}<hr class="sep">`:''}<span class="flabel">Or write a custom question</span><input class="input" id="aqCustom" placeholder="Custom question text"><div class="hint">Custom 1–5 questions are mapped to ${esc(themeName(t))} and count toward its average; they are not governed library questions.</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="addQGo" data-v="${t}">Add</button></div>`);
+  openModal(`<div class="eyebrow">${esc(themeName(t))}</div><h2>Add a question</h2>${libs.length?`<span class="flabel">From the library</span>${libs.map(q=>`<label class="check mt8"><input type="radio" name="aq" value="${q.id}"> <span>${esc(fillText(q.text))} <span class="pill">${qTypeLabel(q.type)}</span></span></label>`).join('')}<hr class="sep">`:''}<span class="flabel">Or write a custom question</span><input class="input" id="aqCustom" placeholder="Custom question text"><div class="hint">Mapped to ${esc(themeName(t))} and counts toward its average.</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="addQGo" data-v="${t}">Add</button></div>`);
 };
 A.addQGo = el=>{ const t=el.dataset.v; const s=S.draft.sections.find(x=>x.theme===t); const r=$('input[name="aq"]:checked'); const c=$('#aqCustom').value.trim(); if(r) s.qs.push(mkQ(r.value)); else if(c) s.qs.push({uid:'q'+(UID++),lib:null,theme:t,type:'rating',text:c,core:false,custom:true,ai:false,mapped:true,required:false,na:true,fu:{on:false,max:1,trig:3,vague:true,obj:['root'],guide:''},showIf:null}); closeModal(); rerender(); };
 A.previewRespondent = ()=>{ S.rx=null; go('respond'); };
@@ -1636,7 +1636,7 @@ A.toAudience = ()=>{
   if(!qs.some(q=>['nps','csat','rating','agree','text'].includes(q.type))) blockers.push('Add at least one answerable question.');
   if(!d.name.trim()) blockers.push('Survey title is empty.');
   const warns=[]; if(qs.some(q=>q.double)) warns.push('One question is double-barrelled.');
-  if(blockers.length||warns.length){ openModal(`<div class="eyebrow">Pre-publish validation · SB-020</div><h2>${blockers.length?'Fix before continuing':'Continue with a warning?'}</h2>${blockers.map(b=>`<div class="alert warn mb8">${ic('alert','sm')}<div>${esc(b)}</div></div>`).join('')}${warns.map(b=>`<div class="alert info mb8">${ic('alert','sm')}<div>${esc(b)}<span> The quality check suggests splitting it.</span></div></div>`).join('')}<div class="acts"><button class="btn sec sm" data-a="x">Back to builder</button>${blockers.length?`<button class="btn pri sm" data-a="fixAll">${ic('spark','sm')} Fix for me</button>`:`<button class="btn pri sm" data-a="go" data-v="audience">Continue anyway</button>`}</div>`); return; }
+  if(blockers.length||warns.length){ openModal(`<div class="eyebrow">Pre-publish validation</div><h2>${blockers.length?'Fix before continuing':'Continue with a warning?'}</h2>${blockers.map(b=>`<div class="alert warn mb8">${ic('alert','sm')}<div>${esc(b)}</div></div>`).join('')}${warns.map(b=>`<div class="alert info mb8">${ic('alert','sm')}<div>${esc(b)}<span> The quality check suggests splitting it.</span></div></div>`).join('')}<div class="acts"><button class="btn sec sm" data-a="x">Back to builder</button>${blockers.length?`<button class="btn pri sm" data-a="fixAll">${ic('spark','sm')} Fix for me</button>`:`<button class="btn pri sm" data-a="go" data-v="audience">Continue anyway</button>`}</div>`); return; }
   go('audience');
 };
 A.fixAll = ()=>{ const d=S.draft; allQs(d).filter(q=>q.double).forEach(()=>A.applySug({dataset:{v:'split'}})); allQs(d).filter(q=>q.custom&&!q.mapped).forEach(q=>{q.theme='TIM';q.mapped=true;}); closeModal(); rerender(); toast('Fixed: question split and mapped. Review, then continue.'); };
@@ -1675,7 +1675,7 @@ ROUTES.audience = function(){
   if(!S.seg) S.seg = defaultSeg();
   const g = S.seg;
   return `
-  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}<a data-a="go" data-v="builder">${esc(S.draft.name)}</a>${ic('chevron','xs')}Audience</div><h1>Who should answer?</h1><div class="sub">Pick a saved segment or build a dynamic one. Dynamic segments are re-evaluated at every wave, so recurring surveys always reach the current stakeholders.</div></div>
+  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}<a data-a="go" data-v="builder">${esc(S.draft.name)}</a>${ic('chevron','xs')}Audience</div><h1>Who should answer?</h1><div class="sub">Dynamic segments refresh at every wave, so recurring surveys reach the current stakeholders.</div></div>
   <div class="acts"><button class="btn sec sm" data-a="go" data-v="builder">${ic('back','sm')} Builder</button><button class="btn pri" data-a="toSchedule">Continue to schedule ${ic('arrow')}</button></div></div>
   <div class="mb12" style="margin-bottom:16px">${seg('segMode',[['new','Build a dynamic segment'],['saved','Use a saved segment']],g.mode)}</div>
   <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start">
@@ -1690,9 +1690,9 @@ function segBuilder(){
   const g=S.seg;
   return `<div class="card"><h3>${ic('filter','sm')} Rules <span class="meta">match ALL rules</span></h3>
     ${g.rules.map((r,i)=>`${i?'<div class="join">AND</div>':''}<div class="rule"><div>${sel('ruleAttr',Object.entries(ATTRS).map(([k,v])=>[k,v.l]),r.attr,`data-i="${i}" style="width:100%"`)}</div><div>${sel('ruleOp',[['any','is any of'],['none','is none of']],r.op,`data-i="${i}" style="width:100%"`)}</div><div class="vals">${ATTRS[r.attr].opts().map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<button class="chipsel" data-a="ruleVal" data-i="${i}" data-v="${esc(v)}" aria-pressed="${r.vals.includes(v)}">${esc(l)}</button>`}).join('')}</div><button class="iconbtn sm" data-a="ruleDel" data-v="${i}" title="Remove rule">${ic('x','xs')}</button></div>`).join('')}
-    <div class="row"><button class="btn ghost sm" data-a="ruleAdd">${ic('plus','sm')} Add rule</button><span class="xsmall muted">OR groups and "exclude segment" are also supported (SEG-002, SEG-007).</span></div></div>
+    <div class="row"><button class="btn ghost sm" data-a="ruleAdd">${ic('plus','sm')} Add rule</button><span class="xsmall muted">OR groups and exclude-segment are also supported.</span></div></div>
     <div class="card"><h3>${ic('users','sm')} Save for reuse</h3><div class="grid2"><div class="field mb0"><span class="flabel">Segment name</span><input class="input" data-in="segName" value="${esc(g.name)}"></div><div class="field mb0"><span class="flabel">Share with</span>${sel('segShare',['Private','BPS service leads','My department','Org-wide'],g.share,'style="width:100%;min-height:44px"')}</div></div>
-    <div class="row mt12"><button class="btn sec sm" data-a="segSave">${ic('check','sm')} ${g.saved?'Saved':'Save segment'}</button><span class="xsmall muted">The exact recipient list of every wave is stored as a snapshot (SEG-004).</span></div></div>`;
+    <div class="row mt12"><button class="btn sec sm" data-a="segSave">${ic('check','sm')} ${g.saved?'Saved':'Save segment'}</button><span class="xsmall muted">Each wave's recipient list is stored as a snapshot.</span></div></div>`;
 }
 function currentRules(){ const g=S.seg; if(g.mode==='saved' && g.pick){ const s=S.segments.find(x=>x.id===g.pick); return s.type==='Dynamic'?s.rules.map(r=>({...r,op:r.op||'any'})):null; } return g.rules; }
 function segPreview(){
@@ -1754,7 +1754,7 @@ ROUTES.schedule = function(){
   const sample = aud.ok[0]||CONTACTS[0];
   const fillMerge = t => t.replace(/{first name}/g, sample.name.split(' ')[0]).replace(/{account}/g, ACC[sample.acc].name).replace(/{wave}/g, sc.mode==='recurring'?`${MON[waves[0].getMonth()]} ${waves[0].getFullYear()}`:'December 2026').replace(/{owner name}/g, me().name).replace(/{service}/g, ENG[S.draft.eng].name);
   return `
-  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="builder">${esc(S.draft.name)}</a>${ic('chevron','xs')}<a data-a="go" data-v="audience">Audience</a>${ic('chevron','xs')}Schedule</div><h1>Schedule and send</h1><div class="sub">Set it once: each run is a wave with its own label, reminders go only to non-responders, and throttling is applied at every wave.</div></div>
+  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="builder">${esc(S.draft.name)}</a>${ic('chevron','xs')}<a data-a="go" data-v="audience">Audience</a>${ic('chevron','xs')}Schedule</div><h1>Schedule and send</h1><div class="sub">Reminders go only to non-responders; throttling applies at every wave.</div></div>
   <div class="acts"><button class="btn sec sm" data-a="go" data-v="audience">${ic('back','sm')} Audience</button><button class="btn pri" data-a="reviewSend">Review &amp; schedule ${ic('send')}</button></div></div>
   <div class="grid3" style="align-items:start">
     <div class="stack">
@@ -1766,7 +1766,7 @@ ROUTES.schedule = function(){
           <button class="optcard" style="padding:12px;text-align:left" data-a="qrInfo"><b style="font-size:14px">${ic('link','sm')} Link / QR</b><span class="xsmall">Open audiences</span></button>
         </div>
         <div class="field mt12"><span class="flabel">Sender</span><input class="input" value="${esc(sc.sender)}" data-in="scSender"></div>
-        <div class="toggle-row"><div class="t"><b>Embed first question in the email</b><span>One-click rating (DIS-003)</span></div><span class="row" style="gap:8px">${pillPhase('P2')}${sw('noop',false,'',true)}</span></div>
+        <div class="toggle-row"><div class="t"><b>Embed first question in the email</b><span>One-click rating</span></div><span class="row" style="gap:8px">${pillPhase('P2')}${sw('noop',false,'',true)}</span></div>
       </div>
       <div class="card"><h3>${ic('mail','sm')} Invitation <span class="meta"><button class="btn ghost xs" data-a="aiInvite">${ic('spark','xs')} Rewrite with AI</button></span></h3>
         <div class="field"><span class="flabel">Subject</span><input class="input" data-in="scSubject" value="${esc(sc.subject)}"></div>
@@ -1792,7 +1792,7 @@ ROUTES.schedule = function(){
           <div class="field mb0"><span class="flabel">Link expires after</span>${sel('scExp',[[7,'7 days'],[14,'14 days'],[21,'21 days']],sc.expiry,'style="width:100%"')}</div>
           <div class="field mb0"><span class="flabel">Pre-send notice to me</span>${sel('scNotice',[[1,'1 working day'],[2,'2 working days']],sc.notice,'style="width:100%"')}</div>
         </div>
-        <div class="toggle-row mt8"><div class="t"><b>Skip weekends &amp; holiday calendar</b><span>Weekends are skipped now; holiday calendars arrive in P2</span></div><span class="row" style="gap:8px">${pillPhase('P2')}</span></div>
+        <div class="toggle-row mt8"><div class="t"><b>Skip weekends &amp; holiday calendar</b><span>Holiday calendars arrive in P2</span></div><span class="row" style="gap:8px">${pillPhase('P2')}</span></div>
       </div>
     </div>
     <div class="stack">
@@ -1825,12 +1825,12 @@ IN.scBody = el=>{ S.sched.body=el.value; };
 IN.scLabel = el=>{ S.sched.label=el.value; };
 A.merge = el=>{ const t=$('#scBody'); const p=t.selectionStart||t.value.length; t.value=t.value.slice(0,p)+el.dataset.v+t.value.slice(p); S.sched.body=t.value; rerender(); };
 A.aiInvite = ()=>{ S.sched.subject=`Quick check-in: how is ${ENG[S.draft.eng].name} working for you?`; S.sched.body=`Dear {first name},\n\nWe'd value 2 minutes of your time on how ${ENG[S.draft.eng].name} served {account} in {wave}. Your answers are visible to authorized users and go straight to the team that runs the service.\n\nThank you for helping us improve,\n{owner name}`; rerender(); toast('Invitation rewritten. Edit anything before sending.'); };
-A.qrInfo = ()=>toast('Open links and QR codes are for open audiences; responses are excluded from account scores unless matched (DIS-007).');
+A.qrInfo = ()=>toast('Open links and QR codes are for open audiences; responses are excluded from account scores unless matched.');
 A.noop = ()=>{};
 A.reviewSend = ()=>{
   const sc=S.sched; const rules=currentRules(); const a = rules?audience(rules):{ok:CONTACTS.slice(0,24),m:CONTACTS.slice(0,24),thr:[],opted:[],bounced:[]};
   const w = sc.mode==='recurring'?waveDates(sc)[0]:nthWorkingDay(2027,0,3);
-  openModal(`<div class="eyebrow">Pre-send summary · DIS-014</div><h2>Ready to ${sc.mode==='now'?'send':'schedule'}?</h2>
+  openModal(`<div class="eyebrow">Pre-send summary</div><h2>Ready to ${sc.mode==='now'?'send':'schedule'}?</h2>
     <dl class="kv mt12"><dt>Survey</dt><dd>${esc(S.draft.name)} · v${S.draft.version}</dd><dt>Audience</dt><dd>${a.ok.length} contacts <span class="muted">(${a.m.length} matched − ${a.opted.length} opted out − ${a.bounced.length} bounced − ${a.thr.length} throttled)</span></dd><dt>Channel</dt><dd>Email · unique tokenised links</dd>
     <dt>Schedule</dt><dd>${sc.mode==='recurring'?`${sc.freq}, ${sc.nth===1?'1st':sc.nth===2?'2nd':sc.nth===3?'3rd':sc.nth+'th'} working day, ${sc.time} IST · first wave ${WD[w.getDay()]} ${fd(w)} · ${sc.count?sc.count+' waves':'no end'}`:sc.mode==='now'?'Now':'Once on '+fd(w)}</dd>
     <dt>Reminders</dt><dd>${sc.reminders} · every ${sc.remInt} working days · non-responders only</dd><dt>Link expiry</dt><dd>${sc.expiry} days</dd><dt>AI follow-ups</dt><dd>${allQs(S.draft).filter(q=>q.fu.on).length} question(s) · ${S.settings.aiFollow?'enabled':'off (admin kill switch)'}</dd></dl>
@@ -1870,7 +1870,7 @@ ROUTES.respond = function(){
   const rx=S.rx, qs=rxQuestions(); const c=personaContact(rx.persona);
   const prog = rx.step==='welcome'?0: rx.step==='done'?100: Math.round((rx.i)/(qs.length+1)*100);
   return `
-  <div class="ph"><div><div class="eyebrow">Respondent view · prototype</div><h1>What the client sees</h1><div class="sub">This is the survey you just built, answered by a client stakeholder on a phone. Give a low score on a question with AI follow-up to see the probe; the panel on the right shows what happens behind the scenes.</div></div>
+  <div class="ph"><div><div class="eyebrow">Respondent view · prototype</div><h1>What the client sees</h1><div class="sub">Give a low score on a question with AI follow-up to see the probe.</div></div>
   <div class="acts"><span class="flabel" style="margin:0">Respondent</span>${sel('rxPersona',PERSONAS,rx.persona)}<button class="btn sec sm" data-a="rxRestart">${ic('refresh','sm')} Restart</button></div></div>
   <div class="resp-wrap">
     <div class="stage"><div class="phone">
@@ -1881,7 +1881,7 @@ ROUTES.respond = function(){
     </div></div>
     <div class="stack sticky">
       <div class="card"><h3>${ic('sliders','sm')} Behind the scenes <span class="meta">owner view</span></h3>
-        <div class="toggle-row" style="padding-top:0"><div class="t"><b>Simulate AI timeout</b><span>Shows the library fallback (AIF-007)</span></div>${sw('rxSim',rx.sim)}</div>
+        <div class="toggle-row" style="padding-top:0"><div class="t"><b>Simulate AI timeout</b><span>Shows the library fallback</span></div>${sw('rxSim',rx.sim)}</div>
         <div class="toggle-row"><div class="t"><b>AI follow-ups</b><span>${S.settings.aiFollow?'On for this survey':'Off: admin kill switch'}</span></div><span class="pill ${S.settings.aiFollow?'good':'warn'}">${S.settings.aiFollow?'On':'Off'}</span></div>
       </div>
       <div class="card"><h3>${ic('spark','sm')} Event log</h3><div class="log" id="rxLog">${rxLogHtml()}</div></div>
@@ -1938,7 +1938,7 @@ function askProbe(q, ans, idx){
   setTimeout(()=>{
     rx.thread[q.uid] = rx.thread[q.uid].filter(m=>m.k!=='typing');
     let text, fb=false;
-    if(rx.sim){ text = (THEME[q.theme]||THEME.OVR).fallback; fb=true; addLog({t:'No compliant probe within 4 s → library fallback used',k:'warn',d:'Recorded on the response (AIF-007)'}); }
+    if(rx.sim){ text = (THEME[q.theme]||THEME.OVR).fallback; fb=true; addLog({t:'No compliant probe within 4 s → library fallback used',k:'warn',d:'Recorded on the response'}); }
     else { text = makeProbe(q.theme||'OVR', ans, idx); addLog({t:`Policy check passed · ${(lat/1000).toFixed(1)} s`,k:'ok',d:`1 question · ${text.split(/\s+/).length} words · no personal-data request · non-leading · no commitments`}); }
     rx.thread[q.uid].push({k:'probe',text,fb}); rx.busy=false; rx.awaiting=q.uid; rx.probeIdx=idx; rxRefresh();
     const ta=$('#rxProbe'); ta&&ta.focus();
@@ -1953,7 +1953,7 @@ A.rxProbeSend = ()=>{
   if(false){ askProbe(q, t, asked); }
   else addLog({t: asked>=q.fu.max?`Stopped: max ${q.fu.max} follow-up${q.fu.max>1?'s':''} reached`:'Stopped: answer has specifics and impact',k:'ok'});
 };
-A.rxProbeSkip = ()=>{ const rx=S.rx; rx.awaiting=null; rxRefresh(); addLog({t:'Respondent skipped the follow-up',d:'Follow-ups are always optional (AIF-008)'}); };
+A.rxProbeSkip = ()=>{ const rx=S.rx; rx.awaiting=null; rxRefresh(); addLog({t:'Respondent skipped the follow-up',d:'Follow-ups are always optional'}); };
 A.rxText = ()=>{
   const rx=S.rx; const qs=rxQuestions(); const q=qs[rx.i]; const t=($('#rxText')?.value||'').trim(); if(!t) return;
   rx.ans[q.uid]=t; rx.thread[q.uid]=[]; rxRefresh();
@@ -2022,13 +2022,13 @@ ROUTES.survey = function(id){
   const head = `<div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}${esc(s.id)}</div><div class="row" style="gap:10px;margin-top:4px"><h1 style="margin:0">${esc(s.name)}</h1>${statusPill(s.status)}</div><div class="sub">${esc(s.type)} · ${esc(DEPT[s.dept].bu)} · ${esc(DEPT[s.dept].name)} · ${s.engs.map(e=>ENG[e].name).join(', ')} · owner ${esc(s.owner)} · audience: ${esc(s.segment)}</div></div>
     <div class="acts">${S.role!=='lead'?`<button class="btn sec sm" data-a="cloneToBuilder" data-v="${s.id}">${ic('copy','sm')} Re-run / clone</button>`:''}<button class="btn sec sm" data-a="exportToast">${ic('download','sm')} Export</button></div></div>
     <div class="tabs"><button data-a="reportTab" data-v="overview" ${tab==='overview'?'aria-current="page"':''}>Overview</button><button data-a="reportTab" data-v="waves" ${tab==='waves'?'aria-current="page"':''}>Waves &amp; schedule</button><button data-a="reportTab" data-v="questions" ${tab==='questions'?'aria-current="page"':''}>Questions</button></div>`;
-  if(isNew && tab==='overview') return head+`<div class="empty" style="padding:56px"><span class="big">✦</span><b style="font-size:16px;color:var(--ink)">First wave scheduled for ${esc(s.next)}</b><span>Results, AI summary and theme scores appear here as responses arrive. Meanwhile, see what a client sees.</span><button class="btn pri sm mt12" data-a="startRespond">${ic('phone','sm')} Answer as a client</button></div>`;
+  if(isNew && tab==='overview') return head+`<div class="empty" style="padding:56px"><span class="big">✦</span><b style="font-size:16px;color:var(--ink)">First wave scheduled for ${esc(s.next)}</b><span>Results appear here as responses arrive.</span><button class="btn pri sm mt12" data-a="startRespond">${ic('phone','sm')} Answer as a client</button></div>`;
   if(tab==='waves'){
     const waves = isNew? waveDates(S.sched||defaultSched()).map((w,i)=>({l:`${MON[w.getMonth()]} ${w.getFullYear()}`,d:fd(w),st:i===0&&S.skipNext?'Skipped':'Scheduled',sent:'—',resp:'—'})) :
       ['Dec 2026','Nov 2026','Oct 2026','Sep 2026','Aug 2026'].map((l,i)=>{ const n=all.filter(r=>r.wave===l).length; return {l,d:['03 Dec 2026','04 Nov 2026','05 Oct 2026','03 Sep 2026','05 Aug 2026'][i],st:'Closed',sent:Math.round(s.invited*(.95-i*.01))||'—',resp:n}; });
     if(!isNew && s.status==='Live') waves.unshift({l:'Jan 2027',d:s.next,st:S.skipNext?'Skipped':S.paused?'Paused':'Scheduled',sent:'—',resp:'—'});
     return head+`<div class="grid2" style="grid-template-columns:2fr 1fr;align-items:start"><div class="card" style="padding:6px 10px"><table class="tbl"><thead><tr><th>Wave</th><th>Sent on</th><th>Status</th><th class="r">Invited</th><th class="r">Responses</th><th class="r">Rate</th></tr></thead><tbody>${waves.map(w=>`<tr><td><b>${w.l}</b></td><td class="small">${w.d}</td><td>${w.st==='Closed'?'<span class="pill">Closed</span>':w.st==='Skipped'?'<span class="pill warn">Skipped</span>':w.st==='Paused'?'<span class="pill warn">Paused</span>':'<span class="pill acc">Scheduled</span>'}</td><td class="r tnum">${w.sent}</td><td class="r tnum">${w.resp}</td><td class="r tnum">${typeof w.sent==='number'&&w.sent?Math.min(80,Math.round(w.resp/w.sent*100*1.6))+'%':'—'}</td></tr>`).join('')}</tbody></table></div>
-      <div class="card"><h3>${ic('calendar','sm')} Schedule</h3><dl class="kv"><dt>Cadence</dt><dd>${esc(s.cadence)}</dd><dt>Next wave</dt><dd>${esc(s.next)}</dd><dt>Reminders</dt><dd>${S.settings.reminders} · non-responders</dd><dt>Link expiry</dt><dd>${S.settings.expiry} days</dd></dl><hr class="sep"><div class="stack" style="gap:8px">${S.role!=='lead'?`<button class="btn sec sm" data-a="skipNext">${ic('skip','sm')} ${S.skipNext?'Un-skip next wave':'Skip next wave'}</button><button class="btn sec sm" data-a="pauseSched">${ic('pause','sm')} ${S.paused?'Resume schedule':'Pause schedule'}</button><div class="xsmall muted">All changes are audited (SCH-006). Edits apply to future waves only; each wave keeps the survey version it was sent with.</div>`:''}</div></div></div>`;
+      <div class="card"><h3>${ic('calendar','sm')} Schedule</h3><dl class="kv"><dt>Cadence</dt><dd>${esc(s.cadence)}</dd><dt>Next wave</dt><dd>${esc(s.next)}</dd><dt>Reminders</dt><dd>${S.settings.reminders} · non-responders</dd><dt>Link expiry</dt><dd>${S.settings.expiry} days</dd></dl><hr class="sep"><div class="stack" style="gap:8px">${S.role!=='lead'?`<button class="btn sec sm" data-a="skipNext">${ic('skip','sm')} ${S.skipNext?'Un-skip next wave':'Skip next wave'}</button><button class="btn sec sm" data-a="pauseSched">${ic('pause','sm')} ${S.paused?'Resume schedule':'Pause schedule'}</button><div class="xsmall muted">All changes are audited. Edits apply to future waves only; each wave keeps the survey version it was sent with.</div>`:''}</div></div></div>`;
   }
   if(tab==='questions'){
     const t = TEMPLATES.find(x=>x.type===s.type)||TEMPLATES[0];
@@ -2050,9 +2050,9 @@ ROUTES.survey = function(id){
   </div>
   <div class="grid2" style="align-items:start">
     <div class="stack">
-      <div class="card ai"><h3>${ic('spark','sm')} AI summary <span class="meta">every statement links to verbatims</span></h3>
+      <div class="card ai"><h3>${ic('spark','sm')} AI summary <span class="meta">links to verbatims</span></h3>
         <p class="small" style="line-height:1.7;margin:0">${lowT?`<b>${esc(themeName(lowT.t))}</b> is the weakest theme this quarter (${lowT.mean.toFixed(2)}/5, n ${lowT.n})${negLow?` <span class="cite" data-a="citeInsights" data-v="${lowT.t}|neg">${negLow} quote${negLow>1?'s':''}</span>`:', with no negative comments yet'}. `:''}${hiT?`Clients value <b>${esc(themeName(hiT.t))}</b> (${hiT.mean.toFixed(2)}/5)${posHi?` <span class="cite" data-a="citeInsights" data-v="${hiT.t}|pos">${posHi} quote${posHi>1?'s':''}</span>`:''}. `:''}NPS is ${shown(n1.score,n1.n)?sign(n1.score):'not reportable'} ${trend[CURQ-1]!=null&&n1.score!=null?`(${n1.score>=trend[CURQ-1]?'up':'down'} ${Math.abs(n1.score-trend[CURQ-1])} on last quarter)`:''}.</p>
-        <div class="xsmall muted mt8">Figures come from the metrics engine; the model writes the sentences only (TXT-011).</div></div>
+        <div class="xsmall muted mt8">Figures come from the metrics engine; the model only writes the sentences.</div></div>
       <div class="card funnel"><h3>Invitation funnel <span class="meta">this quarter</span></h3><div class="bars">${[['Invited',s.invited],['Delivered',delivered],['Opened',opened],['Started',started],['Completed',done]].map(([l,v])=>`<div class="bar"><span class="l">${l}</span><div class="track"><div class="fill" style="width:${s.invited?Math.max(2,v/s.invited*100):0}%"></div></div><span class="n">${v}</span></div>`).join('')}</div></div>
       <div class="card"><h3>NPS distribution</h3><svg class="svgc" viewBox="0 0 440 130" width="100%">${dist.map((v,i)=>{const h=v/maxd*90;const col=i>=9?'var(--s5-face)':i>=7?'var(--s3-face)':'var(--s1-face)';return `<rect x="${12+i*38}" y="${100-h}" width="28" height="${h}" rx="5" fill="${col}"><title>${i}: ${v}</title></rect><text x="${26+i*38}" y="118" text-anchor="middle">${i}</text>${v?`<text x="${26+i*38}" y="${96-h}" text-anchor="middle">${v}</text>`:''}`}).join('')}</svg><div class="legend"><span><i style="background:var(--s1-face)"></i>Detractors 0–6</span><span><i style="background:var(--s3-face)"></i>Passives 7–8</span><span><i style="background:var(--s5-face)"></i>Promoters 9–10</span></div></div>
     </div>
@@ -2081,7 +2081,7 @@ ROUTES.responses = function(){
   if(f.hasCase==='Yes') list=list.filter(r=>S.cases.some(c=>c.rid===r.id)||r.nps!=null&&r.nps<=6);
   const engs = [...new Set(allResponses().filter(r=>!me().scope||r.dept===me().scope).map(r=>r.eng))];
   return `
-  <div class="ph"><div><div class="eyebrow">Listen</div><h1>Responses</h1><div class="sub">Every response in your scope with its AI follow-ups and text insights. ${S.role==='lead'?'Identities are hidden for leadership; you see stakeholder level and account.':'Names are visible to you because the respondent is in your data scope.'}</div></div><div class="acts"><button class="btn sec sm" data-a="exportToast">${ic('download','sm')} Export</button></div></div>
+  <div class="ph"><div><div class="eyebrow">Listen</div><h1>Responses</h1><div class="sub">${S.role==='lead'?'Identities are hidden for leadership; you see stakeholder level and account.':'Names are visible because the respondent is in your data scope.'}</div></div><div class="acts"><button class="btn sec sm" data-a="exportToast">${ic('download','sm')} Export</button></div></div>
   <div class="filters">
     <div class="f"><span class="flabel">Engagement</span>${sel('rSurvey',[['All','All engagements'],...engs.map(e=>[e,ENG[e].name])],f.survey)}</div>
     <div class="f"><span class="flabel">Score band</span>${sel('rBand',['All','Promoter','Passive','Detractor','CSAT ≤ 2'],f.band)}</div>
@@ -2125,7 +2125,7 @@ A.respDrawer = el=>{
     </tbody></table></div>
     ${kcases.length?`<h3 class="h3 mt20">Related cases <span class="meta">${kcases.length}</span></h3><ul class="list-plain small">${kcases.map(k=>`<li style="cursor:pointer" data-a="go" data-v="case/${k.id}"><span class="pill">${esc(k.id)}</span><span style="flex:1">${esc(themeName(k.theme))} · ${esc(k.status)}</span><span class="pill ${k.trigger.startsWith('NPS')||k.trigger.startsWith('CSAT')?'s1':'s3'}">${esc(k.trigger)}</span></li>`).join('')}</ul>`:''}`);
 };
-A.fixTag = el=>{ const r=allResponses().find(x=>x.id===el.dataset.v); const t=tagsOf(r); openModal(`<div class="eyebrow">Human-in-the-loop · TXT-008</div><h2>Correct AI tags</h2><div class="cmt mb12"><div class="body">“${esc(r.comment)}”</div></div><div class="grid2"><div class="field"><span class="flabel">Theme</span>${sel('nop',THEMES.filter(x=>x.code!=='OVR').map(x=>[x.code,x.name]),t.theme,'id="fxTheme" style="width:100%"')}</div><div class="field"><span class="flabel">Sentiment</span>${sel('nop',[['neg','Negative'],['mix','Mixed'],['neu','Neutral'],['pos','Positive']],t.sent,'id="fxSent" style="width:100%"')}</div></div><div class="field"><span class="flabel">Reason (optional)</span><input class="input" id="fxWhy" placeholder="e.g. about hand-offs, not quality"></div><div class="hint">Corrections are logged, counted in tagging-accuracy reviews, and used to improve examples.</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="fixTagGo" data-v="${r.id}">Save correction</button></div>`); };
+A.fixTag = el=>{ const r=allResponses().find(x=>x.id===el.dataset.v); const t=tagsOf(r); openModal(`<div class="eyebrow">Human-in-the-loop</div><h2>Correct AI tags</h2><div class="cmt mb12"><div class="body">“${esc(r.comment)}”</div></div><div class="grid2"><div class="field"><span class="flabel">Theme</span>${sel('nop',THEMES.filter(x=>x.code!=='OVR').map(x=>[x.code,x.name]),t.theme,'id="fxTheme" style="width:100%"')}</div><div class="field"><span class="flabel">Sentiment</span>${sel('nop',[['neg','Negative'],['mix','Mixed'],['neu','Neutral'],['pos','Positive']],t.sent,'id="fxSent" style="width:100%"')}</div></div><div class="field"><span class="flabel">Reason (optional)</span><input class="input" id="fxWhy" placeholder="e.g. about hand-offs, not quality"></div><div class="hint">Corrections are logged, counted in tagging-accuracy reviews, and used to improve examples.</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="fixTagGo" data-v="${r.id}">Save correction</button></div>`); };
 A.fixTagGo = el=>{ S.overrides[el.dataset.v]={theme:$('#fxTheme').value,sent:$('#fxSent').value}; closeModal(); rerender(); toast('Correction saved. It now feeds the tagging-accuracy review.'); };
 CH.nop = ()=>{};
 
@@ -2136,7 +2136,7 @@ ROUTES.cases = function(){
   const view = S.casesView;
   const open = list.filter(c=>c.status!=='Closed'); const over=open.filter(c=>slaInfo(c).over).length;
   return `
-  <div class="ph"><div><div class="eyebrow">Act · closed loop</div><h1>Cases</h1><div class="sub">Every qualifying response gets an owner, an SLA and a recorded outcome. A submitted response creates one case when overall NPS is 0–${S.settings.caseNps} or overall CSAT is 1–${S.settings.caseCsat}, combining both reasons when they occur together. A low theme rating may prompt an in-survey probe but does not create a case; owners can flag theme feedback for follow-up manually.</div></div>
+  <div class="ph"><div><div class="eyebrow">Act · closed loop</div><h1>Cases</h1><div class="sub">A case opens on overall NPS 0–${S.settings.caseNps} or CSAT 1–${S.settings.caseCsat}. Low theme ratings don't open cases.</div></div>
   <div class="acts">${seg('casesView',[['board','Board'],['table','Table']],view)}</div></div>
   <div class="grid4" style="margin-bottom:16px">${tile('Open',open.length,'',mine?'assigned to you':'all owners','','flag')}${tile('Past SLA',over,'',over?'escalation in P2':'none','' ,'clock')}${tile('Acknowledged within SLA','94','%','last 90 days','up','check')}${tile('Median days to close','6.5','','target ≤ 10 business days','up','calendar')}</div>
   ${view==='board'?`<div class="board">${[['Open',['Open']],['In progress',['In progress']],['Closed',['Closed']]].map(([h,st])=>{const cs=list.filter(c=>st.includes(c.status));return `<div class="col"><h4>${h}<span>${cs.length}</span></h4>${cs.map(c=>caseCard(c)).join('')||'<div class="xsmall muted" style="padding:8px">—</div>'}</div>`}).join('')}</div>`:
@@ -2167,7 +2167,7 @@ ROUTES.case = function(id){
     <div class="stack">
       <div class="card"><h3>${ic('mail','sm')} Client communication</h3>
         <div class="stack" style="gap:8px"><button class="btn sec sm" data-a="logContact" data-v="${c.id}" ${ro?'disabled':''}>${ic('phone','sm')} Log a call or meeting</button>
-        <div class="toggle-row"><div class="t"><b>${ic('spark','xs')} Draft reply with AI</b><span>AI-drafted reply, edited and approved by you (CLM-007)</span></div>${pillPhase('P2')}</div></div>
+        <div class="toggle-row"><div class="t"><b>${ic('spark','xs')} Draft reply with AI</b><span>AI-drafted reply, edited and approved by you</span></div>${pillPhase('P2')}</div></div>
 
       </div>
       <div class="card"><h3>${ic('target','sm')} SLA <span class="meta">business days from submission</span></h3><dl class="kv"><dt>Acknowledge</dt><dd>${S.settings.ackDays} business days · ${c.ack?'met '+fds(c.ackAt):(s.over&&!c.ack?'<span style="color:var(--warn-ink)">overdue</span>':'due '+fds(addBizDays(c.created,S.settings.ackDays)))}</dd><dt>Close</dt><dd>${S.settings.resDays} business days · ${c.status==='Closed'?'closed '+fds(c.closedAt):'due '+fds(addBizDays(c.created,S.settings.resDays))}</dd><dt>Escalation</dt><dd>Owner → manager → business head ${pillPhase('P2')}</dd></dl></div>
@@ -2177,8 +2177,8 @@ ROUTES.case = function(id){
         <div class="field"><span class="flabel">Root-cause category <span class="muted" style="text-transform:none;letter-spacing:0">· optional</span></span>${sel('caseRc',[['','— choose —'],...th.subs.map(x=>[th.name+' › '+x,th.name+' › '+x])],c.rc||'',`data-v="${c.id}" style="width:100%" ${ro?'disabled':''}`)}</div>
         <div class="field"><span class="flabel">Action / outcome <span class="muted" style="text-transform:none;letter-spacing:0">· required to close</span></span><textarea class="textarea" style="min-height:64px" data-in="caseCa" data-v="${c.id}" ${ro?'disabled':''}>${esc(c.ca||'')}</textarea></div>
         <div class="field"><span class="flabel">Preventive action <span class="muted" style="text-transform:none;letter-spacing:0">· optional</span></span><textarea class="textarea" style="min-height:64px" data-in="casePa" data-v="${c.id}" ${ro?'disabled':''}>${esc(c.pa||'')}</textarea></div>
-        <div class="toggle-row"><div class="t"><b>Win-back check after closure</b><span>1–2 question survey (CLM-009)</span></div>${pillPhase('P2')}</div>
-        <div class="toggle-row"><div class="t"><b>Link to escalation log</b><span>Power Apps tool (CLM-012)</span></div>${pillPhase('P3')}</div>
+        <div class="toggle-row"><div class="t"><b>Win-back check after closure</b><span>1–2 question survey</span></div>${pillPhase('P2')}</div>
+        <div class="toggle-row"><div class="t"><b>Link to escalation log</b><span>Power Apps tool</span></div>${pillPhase('P3')}</div>
       </div>
     </div>
   </div>`;
@@ -2196,7 +2196,7 @@ IN.caseCa = el=>{ S.cases.find(x=>x.id===el.dataset.v).ca=el.value; };
 IN.casePa = el=>{ S.cases.find(x=>x.id===el.dataset.v).pa=el.value; };
 A.reassign = el=>{ openModal(`<h2>Reassign ${el.dataset.v}</h2><div class="field"><span class="flabel">New owner</span>${sel('nop',DEPTS.map(d=>[d.owner,d.owner+' · '+d.name]),'Rohit Desai','id="raOwner" style="width:100%"')}</div><div class="field"><span class="flabel">Reason</span><input class="input" id="raWhy" placeholder="e.g. vendor master is run by Procurement"></div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="reassignGo" data-v="${el.dataset.v}">Reassign</button></div>`); };
 A.reassignGo = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); c.owner=$('#raOwner').value; c.log.push({t:new Date(NOW),x:`Reassigned to ${c.owner}${$('#raWhy').value?': '+$('#raWhy').value:''}`}); closeModal(); rerender(); toast(`Reassigned to ${c.owner}.`); };
-A.emailClient = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); const nm = c.contact&&CONTACT[c.contact]?CONTACT[c.contact].name.split(' ')[0]:'there'; openModal(`<div class="eyebrow">Client communication</div><h2>Email ${esc(c.desig)}, ${esc(ACC[c.acc].name)}</h2><textarea class="textarea" rows="8" id="emBody">Dear ${esc(nm)},\n\nThank you for your candid feedback on ${ENG[c.eng].name}. I would like to understand the issue in more detail and agree the next steps with you. Could we speak this week?\n\nRegards,\n${me().name}</textarea><div class="hint">Sent from the app and recorded on the case timeline (CLM-008).</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="emailGo" data-v="${c.id}">${ic('send','sm')} Send</button></div>`); };
+A.emailClient = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); const nm = c.contact&&CONTACT[c.contact]?CONTACT[c.contact].name.split(' ')[0]:'there'; openModal(`<div class="eyebrow">Client communication</div><h2>Email ${esc(c.desig)}, ${esc(ACC[c.acc].name)}</h2><textarea class="textarea" rows="8" id="emBody">Dear ${esc(nm)},\n\nThank you for your candid feedback on ${ENG[c.eng].name}. I would like to understand the issue in more detail and agree the next steps with you. Could we speak this week?\n\nRegards,\n${me().name}</textarea><div class="hint">Sent from the app and recorded on the case timeline.</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="emailGo" data-v="${c.id}">${ic('send','sm')} Send</button></div>`); };
 A.emailGo = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); c.log.push({t:new Date(NOW),x:'Email sent to client from the app'}); if(!c.ack){ c.ack=true; c.ackAt=new Date(NOW); c.log.push({t:new Date(NOW),x:'Acknowledged (first client contact)'}); } closeModal(); rerender(); toast('Email sent and logged on the case.'); };
 A.logContact = el=>{ const c=S.cases.find(x=>x.id===el.dataset.v); c.log.push({t:new Date(NOW),x:'Call with client logged'}); rerender(); toast('Call logged.'); };
 
@@ -2216,7 +2216,7 @@ ROUTES.insights = function(){
   const trendT = f.theme!=='All'?f.theme:(worst?worst.t:'TIM');
   const tr = QUARTERS.map((q,i)=>{ const L=filterR({q:i,bu:f.bu}).filter(r=>r.comment&&tagsOf(r).theme===trendT); return {neg:L.filter(r=>tagsOf(r).sent==='neg').length,pos:L.filter(r=>tagsOf(r).sent==='pos').length}; });
   return `
-  <div class="ph"><div><div class="eyebrow">Listen · text analytics</div><h1>Text insights</h1><div class="sub">Comments and AI-follow-up answers, tagged against the same themes used to build surveys. Personal data is masked before any AI processing.</div></div>
+  <div class="ph"><div><div class="eyebrow">Listen · text analytics</div><h1>Text insights</h1><div class="sub">Tagged by theme. Personal data is masked before any AI processing.</div></div>
   <div class="acts">${me().scope?`<span class="scope">${ic('shield','sm')} Scope: ${esc(DEPT[me().scope].bu)} · ${esc(DEPT[me().scope].name)}</span>`:''}</div></div>
   <div class="filters">
     <div class="f"><span class="flabel">Period</span>${sel('insQ',[...QUARTERS.map((q,i)=>[i,q]),['all','All quarters']],f.q)}</div>
@@ -2282,7 +2282,7 @@ ROUTES.dashboard = function(){
   const hiDept = heat.filter(h=>shown(h.np.score,h.np.n)).sort((a,b)=>b.np.score-a.np.score)[0];
   const deptOpts = DEPTS.filter(x=>d.bu==='All'||x.bu===d.bu).map(x=>[x.id,x.name]);
   return `<div class="dash">
-  <div class="ph"><div><div class="eyebrow">${S.role==='lead'?'Leadership':S.role==='admin'?'CX programme':'My department'} · consolidated view</div><h1>${sc?esc(DEPT[sc].name)+' — client satisfaction':'Group client satisfaction'}</h1><div class="sub">Every tile, cell and bar is computed from pooled responses and can be cut by any dimension. Scores below five answers are shown as small samples; comparisons require five in each period.</div></div>
+  <div class="ph"><div><div class="eyebrow">${S.role==='lead'?'Leadership':S.role==='admin'?'CX programme':'My department'} · consolidated view</div><h1>${sc?esc(DEPT[sc].name)+' — client satisfaction':'Group client satisfaction'}</h1><div class="sub">Scores under five answers are flagged as small samples; comparisons need five in each period.</div></div>
   <div class="acts">${sc?`<span class="scope">${ic('shield','sm')} Data scope: ${esc(DEPT[sc].bu)} · ${esc(DEPT[sc].name)}</span>`:`<span class="scope">${ic('shield','sm')} Data scope: Group-wide</span>`}<button class="btn sec sm" data-a="methodology">${ic('book','sm')} Methodology</button><button class="btn sec sm" data-a="exportToast">${ic('download','sm')} Export</button></div></div>
   <div class="filters">
     <div class="f"><span class="flabel">Period</span>${sel('dQ',QUARTERS.map((q,i)=>[i,q]),d.q)}</div>
@@ -2315,7 +2315,7 @@ ROUTES.dashboard = function(){
     </div>
   </div>
   <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:18px">
-    <div class="card"><h3>Cut by <span class="meta">pooled responses (rule A1) · latest NPS per contact (A3)</span></h3>
+    <div class="card"><h3>Cut by <span class="meta">pooled responses · latest NPS per contact (A3)</span></h3>
       <div class="row mb12" style="gap:10px"><div><span class="flabel">Dimension</span>${sel('dCut',Object.entries(CUTS).map(([k,v])=>[k,v[0]]),d.cut)}</div><div><span class="flabel">Metric</span>${sel('dMetric',[['nps','NPS'],['csat','CSAT %'],['sent','Sentiment index'],...HEAT_THEMES.map(t=>[t,themeName(t)])],d.metric)}</div></div>
       <div class="bars">${cutRows.slice(0,12).map(x=>barRow(x.k,x.v,x.n,mx,'',d.metric==='nps'?'var(--catA)':d.metric==='csat'?'var(--catB)':'var(--catC)')).join('')||'<div class="empty">No data for these filters.</div>'}</div></div>
     <div class="card"><h3>${ic('alert','sm')} Accounts needing attention</h3>${att.length?`<ul class="list-plain">${att.map(x=>`<li style="cursor:pointer" data-a="dPickAcc" data-v="${x.a.id}"><span class="pill s1">${sign(x.delta)}</span><div style="flex:1"><b class="small">${esc(x.a.name)}</b><div class="xsmall muted">NPS ${sign(x.v)} · n ${x.n}${x.oc?` · ${x.oc} overdue case${x.oc>1?'s':''}`:''}</div></div>${ic('chevron','sm')}</li>`).join('')}</ul>`:'<div class="small muted">No account dropped 8+ points with enough responses.</div>'}
@@ -2340,7 +2340,7 @@ A.drill = el=>{
    <div class="acts"><button class="btn sec sm" data-a="drillInsights" data-v="${t}">Open in text insights</button></div>`);
 };
 A.drillInsights = el=>{ S.ins.theme=el.dataset.v; S.ins.sent='All'; S.ins.q=S.dash.q; closeModal(); go('insights'); };
-A.methodology = ()=>openModal(`<div class="eyebrow">Methodology · RPT-019</div><h2>How these numbers are calculated</h2><dl class="kv mt12"><dt>NPS</dt><dd>% promoters (9–10) − % detractors (0–6); latest answer per contact per period.</dd><dt>CSAT %</dt><dd>Share of 4s and 5s on the 5-point scale (top-2-box).</dd><dt>Theme score</dt><dd>Average of all valid 1–5 answers mapped to the theme, including custom questions. NPS is always separate.</dd><dt>Sentiment index</dt><dd>% positive − % negative comments.</dd><dt>Aggregation</dt><dd>Pooled responses, not averages of survey scores. Each response keeps the org unit, account and owner at the time it was submitted.</dd><dt>Minimum sample</dt><dd>Scores with fewer than five answers are labelled Small sample. Period comparisons require at least five in each period.</dd><dt>Periods</dt><dd>Indian financial year, April–March.</dd></dl><div class="acts"><button class="btn pri sm" data-a="x">Got it</button></div>`);
+A.methodology = ()=>openModal(`<div class="eyebrow">Methodology</div><h2>How these numbers are calculated</h2><dl class="kv mt12"><dt>NPS</dt><dd>% promoters (9–10) − % detractors (0–6); latest answer per contact per period.</dd><dt>CSAT %</dt><dd>Share of 4s and 5s on the 5-point scale (top-2-box).</dd><dt>Theme score</dt><dd>Average of all valid 1–5 answers mapped to the theme, including custom questions. NPS is always separate.</dd><dt>Sentiment index</dt><dd>% positive − % negative comments.</dd><dt>Aggregation</dt><dd>Pooled responses, not averages of survey scores. Each response keeps the org unit, account and owner at the time it was submitted.</dd><dt>Minimum sample</dt><dd>Scores with fewer than five answers are labelled Small sample. Period comparisons require at least five in each period.</dd><dt>Periods</dt><dd>Indian financial year, April–March.</dd></dl><div class="acts"><button class="btn pri sm" data-a="x">Got it</button></div>`);
 
 /* ==========================================================================
    Theme library · Templates · Accounts & segments · Calendar · Admin
@@ -2350,18 +2350,18 @@ A.methodology = ()=>openModal(`<div class="eyebrow">Methodology · RPT-019</div>
 ROUTES.library = function(){
   const t = THEME[S.libSel]; const qs = S.library.filter(q=>q.theme===t.code); const admin = S.role==='admin';
   return `
-  <div class="ph"><div><div class="eyebrow">Create · governed by the CX office</div><h1>Theme &amp; question library</h1><div class="sub">Approved themes and questions on standard scales. Survey owners use them read-only; that is what makes hundreds of surveys add up to one leadership view.</div></div>
-  <div class="acts">${admin?`<button class="btn sec sm" data-a="toastMsg" data-v="Theme editor opens here (THM-001).">${ic('plus','sm')} New theme</button><button class="btn pri sm" data-a="libAdd">${ic('plus','sm')} Add question</button>`:`<span class="scope">${ic('lock','sm')} Read-only for survey owners</span><button class="btn sec sm" data-a="toastMsg" data-v="Suggestion sent to the CX programme office.">Suggest a change</button>`}</div></div>
+  <div class="ph"><div><div class="eyebrow">Create · governed by the CX office</div><h1>Theme &amp; question library</h1><div class="sub">Approved themes and questions on standard scales. Read-only for survey owners.</div></div>
+  <div class="acts">${admin?`<button class="btn sec sm" data-a="toastMsg" data-v="Theme editor opens here.">${ic('plus','sm')} New theme</button><button class="btn pri sm" data-a="libAdd">${ic('plus','sm')} Add question</button>`:`<span class="scope">${ic('lock','sm')} Read-only for survey owners</span><button class="btn sec sm" data-a="toastMsg" data-v="Suggestion sent to the CX programme office.">Suggest a change</button>`}</div></div>
   <div style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start">
     <div class="card sticky" style="padding:12px">${THEMES.map(x=>`<button class="nav" data-a="libSel" data-v="${x.code}" ${x.code===t.code?'aria-current="page"':''} style="min-height:40px">${x.core?ic('lock','sm'):`<span class="sw" style="background:var(--s${1+(THEMES.indexOf(x)%5)}-face)"></span>`}<span style="flex:1">${esc(x.name)}</span><span class="cnt">${S.library.filter(q=>q.theme===x.code).length}</span></button>`).join('')}</div>
     <div class="stack">
       <div class="card hero"><div class="flexsb"><div><div class="eyebrow">${t.core?'Core theme · locked':'Theme'} · ${t.code}</div><h2 style="font-size:24px;font-weight:800;letter-spacing:-.035em;margin:6px 0 6px">${esc(t.name)}</h2><div class="muted">${esc(t.def)}</div></div><span class="pill good">Active</span></div>
         <div class="mt16"><span class="flabel">Sub-themes (used for tagging and root causes)</span>${t.subs.map(s=>`<span class="pill" style="margin:0 6px 6px 0">${esc(s)}</span>`).join('')}</div>
-        <div class="grid2 mt12"><div><span class="flabel">Fallback probe (AIF-007)</span><div class="cmt small">${esc(t.fallback)}</div></div><div><span class="flabel">Used in</span><div class="small"><b>${qs.reduce((a,q)=>a+q.usage,0)}</b> surveys · ${qs.length} approved questions · tagged in ${allResponses().filter(r=>r.ctheme===t.code&&r.comment).length} comments</div></div></div></div>
+        <div class="grid2 mt12"><div><span class="flabel">Fallback probe</span><div class="cmt small">${esc(t.fallback)}</div></div><div><span class="flabel">Used in</span><div class="small"><b>${qs.reduce((a,q)=>a+q.usage,0)}</b> surveys · ${qs.length} approved questions · tagged in ${allResponses().filter(r=>r.ctheme===t.code&&r.comment).length} comments</div></div></div></div>
       <div class="card" style="padding:6px 10px"><table class="tbl"><thead><tr><th>ID</th><th>Question</th><th>Type</th><th>Applies to</th><th class="r">Usage</th><th>Version</th><th></th></tr></thead><tbody>
       ${qs.map(q=>`<tr><td class="xsmall muted"><b>${q.id}</b></td><td><b class="small">${esc(q.text)}</b>${q.core?` <span class="pill acc">${ic('lock','xs')} core</span>`:''}${q.retired?' <span class="pill warn">retired</span>':''}</td><td class="small">${qTypeLabel(q.type)}</td><td><span class="pill">${q.applies==='Both'?'IT & BPS':q.applies}</span></td><td class="r tnum">${q.usage}</td><td><button class="btn ghost xs" data-a="libHist" data-v="${q.id}">${q.ver}</button></td><td class="r">${admin&&!q.core?`<button class="btn sec xs" data-a="libRetire" data-v="${q.id}">${q.retired?'Restore':'Retire'}</button>`:''}</td></tr>`).join('')}
       </tbody></table></div>
-      <div class="alert info">${ic('book','sm')}<div>Questions used in any response can be retired but never deleted (THM-011).<span> When wording changes, the CX admin decides whether the new version continues the trend or starts a new series (rule A8).</span></div></div>
+      <div class="alert info">${ic('book','sm')}<div>Questions used in any response can be retired but never deleted.<span> When wording changes, the CX admin decides whether the new version continues the trend or starts a new series.</span></div></div>
     </div>
   </div>`;
 };
@@ -2374,7 +2374,7 @@ A.libAddGo = ()=>{ const txt=$('#laText').value.trim(); if(!txt) return; const t
 
 /* ---------------- TEMPLATES ---------------- */
 ROUTES.templates = function(){
-  return `<div class="ph"><div><div class="eyebrow">Create · reuse</div><h1>Templates</h1><div class="sub">Org templates are published by the CX office and carry the locked core questions. You can also save any survey as a personal or team template.</div></div><div class="acts">${S.role==='admin'?`<button class="btn pri sm" data-a="toastMsg" data-v="Only the CX admin can publish org templates (TPL-007).">${ic('plus','sm')} Publish org template</button>`:''}</div></div>
+  return `<div class="ph"><div><div class="eyebrow">Create · reuse</div><h1>Templates</h1><div class="sub">Org templates carry the locked core questions. Save any survey as a personal or team template.</div></div><div class="acts">${S.role==='admin'?`<button class="btn pri sm" data-a="toastMsg" data-v="Only the CX admin can publish org templates.">${ic('plus','sm')} Publish org template</button>`:''}</div></div>
   <div class="tabs"><button aria-current="page">Org templates · ${TEMPLATES.length}</button><button data-a="toastMsg" data-v="Personal and team templates appear here once you save a survey as a template.">My templates · 0</button></div>
   <div class="grid3">${TEMPLATES.map(t=>templateCard(t)).join('')}</div>`;
 };
@@ -2397,13 +2397,13 @@ ROUTES.contacts = function(){
     body = `<div class="flexsb mb12"><span class="small muted">Dynamic segments re-evaluate at every wave; static lists stay fixed. Each wave stores a recipient snapshot.</span><button class="btn pri sm" data-a="newSeg">${ic('plus','sm')} New segment</button></div><div class="card" style="padding:6px 10px"><table class="tbl"><thead><tr><th>Segment</th><th>Type</th><th>Owner</th><th>Shared with</th><th>Used by</th><th class="r">Eligible now</th></tr></thead><tbody>
     ${S.segments.map(s=>{ const a=s.type==='Dynamic'?audience(s.rules.map(r=>({...r,op:r.op||'any'}))):null; return `<tr><td><b class="small">${esc(s.name)}</b><div class="xsmall muted">${s.type==='Dynamic'?s.rules.map(r=>ATTRS[r.attr].l).join(' · '):'Hand-picked'}</div></td><td><span class="pill ${s.type==='Dynamic'?'acc':''}">${s.type}</span></td><td class="small">${esc(s.owner)}</td><td class="small">${esc(s.shared)}</td><td class="small">${s.usedBy.length?s.usedBy.join(', '):'—'}</td><td class="r tnum"><b>${a?a.ok.length:s.count}</b></td></tr>`; }).join('')}</tbody></table></div>`;
   }
-  return `<div class="ph"><div><div class="eyebrow">Reach</div><h1>Accounts, contacts &amp; segments</h1><div class="sub">Clients are accounts (Group companies and external clients) with several stakeholders each, so scores roll up from people to accounts.</div></div></div>${tabs}${body}`;
+  return `<div class="ph"><div><div class="eyebrow">Reach</div><h1>Accounts, contacts &amp; segments</h1><div class="sub">Accounts hold several stakeholders each; scores roll up from people to accounts.</div></div></div>${tabs}${body}`;
 };
 A.cTab = el=>{ S.contactsTab=el.dataset.v; rerender(); };
 let cT; IN.cSearch = el=>{ S.cq=el.value; clearTimeout(cT); cT=setTimeout(()=>{ rerender(); const i=$('[data-in="cSearch"]'); if(i){i.focus(); i.setSelectionRange(i.value.length,i.value.length);} },300); };
 CH.cAcc = el=>{ S.cacc=el.value; rerender(); }; CH.cLev = el=>{ S.clev=el.value; rerender(); };
 A.newSeg = ()=>{ S.seg = defaultSeg(); S.seg.saved=false; go('audience'); };
-A.importWiz = ()=>openModal(`<div class="eyebrow">Import · CON-003</div><h2>Import contacts from Excel</h2><div class="cmt small mb12">${ic('download','xs')} <b>stakeholders_Q4.xlsx</b> · 212 rows · sheet "Contacts"</div><table class="tbl"><thead><tr><th>Column in file</th><th>Maps to</th></tr></thead><tbody><tr><td>Name</td><td>Name</td></tr><tr><td>Email ID</td><td>Email</td></tr><tr><td>Company</td><td>Account</td></tr><tr><td>Designation</td><td>Designation</td></tr><tr><td>Role type</td><td>Stakeholder level</td></tr></tbody></table><h3 class="h3 mt16">Dry run</h3><ul class="checklist small"><li><span class="ok">${ic('check','sm')}</span>196 new contacts ready</li><li><span class="no">${ic('alert','sm')}</span>9 duplicates of existing contacts (will merge, history kept)</li><li><span class="no">${ic('alert','sm')}</span>5 invalid emails (skipped)</li><li><span class="no">${ic('alert','sm')}</span>2 unknown accounts: "GrpCo B Ltd" → map to Group Co. B?</li></ul><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="importGo">Import 196 contacts</button></div>`, true);
+A.importWiz = ()=>openModal(`<div class="eyebrow">Import</div><h2>Import contacts from Excel</h2><div class="cmt small mb12">${ic('download','xs')} <b>stakeholders_Q4.xlsx</b> · 212 rows · sheet "Contacts"</div><table class="tbl"><thead><tr><th>Column in file</th><th>Maps to</th></tr></thead><tbody><tr><td>Name</td><td>Name</td></tr><tr><td>Email ID</td><td>Email</td></tr><tr><td>Company</td><td>Account</td></tr><tr><td>Designation</td><td>Designation</td></tr><tr><td>Role type</td><td>Stakeholder level</td></tr></tbody></table><h3 class="h3 mt16">Dry run</h3><ul class="checklist small"><li><span class="ok">${ic('check','sm')}</span>196 new contacts ready</li><li><span class="no">${ic('alert','sm')}</span>9 duplicates of existing contacts (will merge, history kept)</li><li><span class="no">${ic('alert','sm')}</span>5 invalid emails (skipped)</li><li><span class="no">${ic('alert','sm')}</span>2 unknown accounts: "GrpCo B Ltd" → map to Group Co. B?</li></ul><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="importGo">Import 196 contacts</button></div>`, true);
 A.importGo = ()=>{ closeModal(); toast('Import queued (prototype: no data changed). Change history is recorded per contact.'); };
 A.accDrawer = el=>{ const a=ACC[el.dataset.v]; const cs=CONTACTS.filter(c=>c.acc===a.id); const np=calcNps(filterR({q:CURQ,acc:a.id})); openDrawer(`<div class="flexsb"><div class="eyebrow">Account</div><button class="iconbtn sm" data-a="x">${ic('x','xs')}</button></div><h2 style="font-size:22px;font-weight:800;letter-spacing:-.03em;margin:6px 0 2px">${esc(a.name)}</h2><div class="small muted">${a.type} · ${esc(a.region)} · ${esc(a.ind)} · owner ${esc(a.owner)}</div><div class="grid2 mt16">${tile('NPS · this quarter',shown(np.score,np.n)?sign(np.score):'—','',`n ${np.n}`)}${tile('Contacts',cs.length,'',`${cs.filter(c=>c.key).length} key stakeholders`)}</div><div class="alert info mt12">${ic('building','sm')}<div>The full account 360 view (stakeholder map, coverage, engagements) arrives in Phase 2.<span> ${pillPhase('P2')}</span></div></div><h3 class="h3 mt16">Stakeholders</h3><ul class="list-plain small">${cs.slice(0,10).map(c=>`<li><span style="flex:1"><b>${S.role==='lead'?esc(c.desig):esc(c.name)}</b> · ${S.role==='lead'?'':esc(c.desig)+' · '}${esc(c.level)}</span>${c.key?'<span class="pill acc">key</span>':''}</li>`).join('')}</ul>`); };
 
@@ -2425,7 +2425,7 @@ ROUTES.calendar = function(){
   const {y,m}=S.cal; const first=new Date(y,m,1); const start=new Date(y,m,1-((first.getDay()+6)%7));
   const W=calWaves(); const cols=W.filter(w=>w.col);
   const days=[...Array(42).keys()].map(i=>new Date(start.getFullYear(),start.getMonth(),start.getDate()+i));
-  return `<div class="ph"><div><div class="eyebrow">Reach · SCH-010</div><h1>Survey calendar</h1><div class="sub">All waves you can see. Collisions are flagged where the same contacts are targeted within the throttle window (${S.settings.throttleD} days); throttling will hold them for the later wave.</div></div>
+  return `<div class="ph"><div><div class="eyebrow">Reach</div><h1>Survey calendar</h1><div class="sub">Collisions are flagged when the same contacts are targeted within ${S.settings.throttleD} days.</div></div>
   <div class="acts"><button class="iconbtn" data-a="calNav" data-v="-1" aria-label="Previous month">${ic('back','sm')}</button><b style="min-width:130px;text-align:center;font-size:16px">${['January','February','March','April','May','June','July','August','September','October','November','December'][m]} ${y}</b><button class="iconbtn" data-a="calNav" data-v="1" aria-label="Next month">${ic('chevron','sm')}</button></div></div>
   <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start">
   <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dh">${d}</div>`).join('')}${days.map(d=>{ const ws=W.filter(w=>w.d.toDateString()===d.toDateString()); const we=d.getDay()===0||d.getDay()===6; return `<div class="d ${d.getMonth()!==m?'out':''} ${we?'we':''} ${d.toDateString()===NOW.toDateString()?'today':''}"><span class="dn">${d.getDate()}</span>${ws.map(w=>`<span class="wave ${w.bu==='IT'?'it':''} ${w.col?'clash':''}" data-a="go" data-v="survey/${w.s}" title="${esc(w.n)}">${w.col?'⚠ ':''}${esc(w.n)}</span>`).join('')}</div>`; }).join('')}</div>
@@ -2438,13 +2438,13 @@ A.calNav = el=>{ let {y,m}=S.cal; m+=Number(el.dataset.v); if(m<0){m=11;y--;} if
 ROUTES.admin = function(){
   const s=S.settings; const ro = S.role!=='admin';
   const row = (t,d,ctrl) => `<div class="toggle-row"><div class="t"><b>${t}</b><span>${d}</span></div>${ctrl}</div>`;
-  return `<div class="ph"><div><div class="eyebrow">Admin · CX programme office</div><h1>Programme settings</h1><div class="sub">Changes apply immediately across the prototype (audience counts, dashboards, case rules) and are written to the audit log with a reason (ADM-010).</div></div>${ro?`<span class="scope">${ic('lock','sm')} Read-only: switch to CX admin to edit</span>`:''}</div>
+  return `<div class="ph"><div><div class="eyebrow">Admin · CX programme office</div><h1>Programme settings</h1><div class="sub">Changes apply immediately and are written to the audit log with a reason.</div></div>${ro?`<span class="scope">${ic('lock','sm')} Read-only: switch to CX admin to edit</span>`:''}</div>
   <div class="grid2" style="align-items:start">
     <div class="stack">
       <div class="card"><h3>${ic('shield','sm')} Survey fatigue</h3>
         ${row('Global throttle','Max invitations per contact across all surveys',`<span class="row" style="gap:6px">${sel('setN',[1,2,3],s.throttleN,ro?'disabled':'')}<span class="small">per</span>${sel('setD',[[14,'14 days'],[30,'30 days'],[45,'45 days'],[60,'60 days'],[90,'90 days']],s.throttleD,ro?'disabled':'')}</span>`)}
         ${row('Throttle groups &amp; account caps','Per survey-type group; max per account',pillPhase('P2'))}
-        ${row('Reminders do not count','Reminders never trigger throttling (THR-008)','<span class="pill good">Always</span>')}</div>
+        ${row('Reminders do not count','Reminders never trigger throttling','<span class="pill good">Always</span>')}</div>
       <div class="card"><h3>${ic('chart','sm')} Reporting</h3>
         ${row('Small sample','Show the score; suppress period changes if either period has fewer than five answers','<span class="pill">5</span>')}
         ${row('Small-sample marker','Scores with n &lt; 30 marked "indicative"','<span class="pill">On</span>')}
@@ -2457,10 +2457,10 @@ ROUTES.admin = function(){
     <div class="stack">
       <div class="card ai"><h3>${ic('spark','sm')} AI features</h3>
         ${row('AI survey drafting','Prompt-to-draft, quality checks, rewrites',sw('setAi',s.aiDraft,'aiDraft',ro))}
-        ${row('AI follow-up probes','Kill switch: turns probing off everywhere at once (AIF-015)',sw('setAi',s.aiFollow,'aiFollow',ro))}
+        ${row('AI follow-up probes','Kill switch: turns probing off everywhere at once',sw('setAi',s.aiFollow,'aiFollow',ro))}
         ${row('Theme &amp; sentiment tagging','Comments and probe answers',sw('setAi',s.aiTag,'aiTag',ro))}
         ${row('AI summaries','Survey, theme and executive summaries with citations',sw('setAi',s.aiSummary,'aiSummary',ro))}
-        ${row('Personal-data masking','Before any external model call (TXT-016)',`<span class="row" style="gap:8px"><span class="pill acc">${ic('lock','xs')} Always on</span>${sw('noop',true,'',true)}</span>`)}
+        ${row('Personal-data masking','Before any external model call',`<span class="row" style="gap:8px"><span class="pill acc">${ic('lock','xs')} Always on</span>${sw('noop',true,'',true)}</span>`)}
         ${row('Provider','Enterprise AI service in the company tenancy · India region (to confirm)','<span class="pill">Abstraction layer</span>')}
         <hr class="sep"><div class="flabel">AI usage this month</div><div class="bar"><span class="l">Budget used</span><div class="track"><div class="fill" style="width:38%"></div></div><span class="n">38%<small>alerts at 80%</small></span></div></div>
       <div class="card"><h3>${ic('flag','sm')} Closed loop</h3>
