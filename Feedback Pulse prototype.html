@@ -540,8 +540,8 @@ main{flex:1;min-width:0;padding:30px 40px 140px}
 .flow-mini{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60}
 
 /* ---------- builder ---------- */
-.builder{display:grid;grid-template-columns:270px minmax(0,1fr) 360px;gap:18px;align-items:start}
-@media (max-width:1250px){.builder{grid-template-columns:240px minmax(0,1fr)}.builder .rp{grid-column:1/-1}}
+.builder{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+@media (max-width:1250px){.builder{grid-template-columns:minmax(0,1fr)}.builder .rp{grid-column:1/-1}}
 .sticky{position:sticky;top:96px}
 .secitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);font-size:13.5px;font-weight:700;margin-bottom:8px;cursor:pointer}
 .secitem:hover{border-color:var(--accent-border)}
@@ -1510,20 +1510,6 @@ ROUTES.builder = function(){
     <div class="row" style="gap:10px;margin-top:4px"><input class="input" data-in="draftName" value="${esc(d.name)}" style="font-size:20px;font-weight:800;letter-spacing:-.03em;max-width:620px;background:transparent;border-color:transparent;padding:0 8px;margin-left:-8px" aria-label="Survey title">${statusPill(d.status)}<span class="pill">v${d.version}</span><span class="pill">${esc(d.src)}</span></div></div>
   <div class="acts"><button class="btn sec sm" data-a="previewRespondent">${ic('phone','sm')} Preview as client</button><button class="btn sec sm" data-a="saveDraft">Save draft</button><button class="btn pri" data-a="toAudience">Continue to audience ${ic('arrow')}</button></div></div>
   <div class="builder">
-    <div class="sticky stack">
-      <div class="card"><h3>Survey details</h3>
-        <div class="field"><span class="flabel">Survey type</span>${sel('dType',['Periodic service','Relationship','Project milestone','Project closure','Pulse'],d.type,'style="width:100%"')}</div>
-        <div class="field"><span class="flabel">Business · department</span><div class="input" style="display:flex;align-items:center;min-height:38px;font-size:13px">${esc(d.bu)} · ${esc(DEPT[d.dept]?.name||'')}</div></div>
-        <div class="field"><span class="flabel">Engagement</span>${sel('dEng',engs.map(e=>[e.id,e.name]),d.eng,'style="width:100%"')}</div>
-        <div class="field"><span class="flabel">Accounts</span>${sel('dAcc',['Group companies'],d.acc,'style="width:100%"')}</div>
-        <div class="field"><span class="flabel">Confidentiality</span><span class="pill">Internal stakeholders · role-scoped access</span></div>
-        <div class="field mb0"><span class="flabel">Languages</span><span class="pill acc">English</span> ${pillPhase('Hindi · P2')}</div>
-      </div>
-      <div class="card"><h3>Sections <span class="meta">${qual.n} questions · ≈ ${mmss(qual.est)}</span></h3>
-        ${d.sections.map(s=>`<div class="secitem" data-a="scrollSec" data-v="${s.theme}"><span class="sw" style="background:${s.theme==='OVR'?'var(--accent)':s.theme==='CLOSE'?'var(--muted-5)':'var(--s'+(1+HEAT_THEMES.indexOf(s.theme)%5)+'-face)'}"></span>${s.theme==='OVR'?ic('lock','xs'):''}${esc(secTitle(s.theme))}<span class="n">${s.qs.length}</span></div>`).join('')}
-        <button class="btn sec sm block" data-a="addTheme">${ic('plus','sm')} Add theme from library</button>
-      </div>
-    </div>
     <div>
       ${S.settings.aiFollow?'':`<div class="alert warn mb12">${ic('alert','sm')}<div>AI follow-ups are switched off by the CX admin (kill switch). Follow-up settings are kept but not used.</div></div>`}
       ${d.sections.map(s=>`<div id="sec-${s.theme}"><div class="sechead"><b>${esc(secTitle(s.theme))}</b>${s.theme!=='OVR'&&s.theme!=='CLOSE'?`<span class="xsmall muted">${esc(THEME[s.theme].def)}</span>`:s.theme==='OVR'?'<span class="xsmall muted">Locked by the template: feeds NPS and CSAT roll-ups</span>':''}<span class="line"></span>${s.theme!=='OVR'&&s.theme!=='CLOSE'?`<button class="btn ghost xs" data-a="addQ" data-v="${s.theme}">${ic('plus','xs')} Question</button><button class="iconbtn sm" data-a="delSec" data-v="${s.theme}" title="Remove section">${ic('trash','xs')}</button>`:''}</div>${s.qs.map(q=>qCard(q,++n)).join('')}</div>`).join('')}
@@ -1533,15 +1519,12 @@ ROUTES.builder = function(){
 };
 function rightPanel(){
   const d=S.draft; const t=S.b.tab; const sel=S.b.sel?findQ(S.b.sel).q:null;
-  const tabs = `<div class="tabs" style="margin-bottom:14px"><button data-a="bTab" data-v="ai" ${t==='ai'?'aria-current="page"':''}>${ic('spark','xs')} Assistant</button><button data-a="bTab" data-v="q" ${t==='q'?'aria-current="page"':''}>Question</button><button data-a="bTab" data-v="quality" ${t==='quality'?'aria-current="page"':''}>Quality · ${quality(d).score}</button></div>`;
+  const tabs = `<div class="tabs" style="margin-bottom:14px"><button data-a="bTab" data-v="ai" ${t==='ai'?'aria-current="page"':''}>${ic('spark','xs')} Assistant</button><button data-a="bTab" data-v="q" ${t==='q'?'aria-current="page"':''}>Question</button></div>`;
   let body='';
   if(t==='ai'){
-    const sg = suggestions(d);
     body = `<div class="card ai"><h3>${ic('spark','sm')} Ask the assistant</h3>
       <div class="row" style="gap:6px;margin-bottom:10px">${['Make it shorter','Add a question on invoice accuracy','Write the invitation email'].map(c=>`<button class="chipsel" data-a="aiChip" data-v="${c}">${c}</button>`).join('')}</div>
-      <div class="hint mt0">The assistant proposes; you decide.</div></div>
-      <div class="h3 mt16" style="margin:16px 0 10px">Suggestions <span class="pill acc">${sg.length}</span></div>
-      ${sg.length?sg.map(s=>`<div class="sugg"><b>${esc(s.t)}</b><p>${esc(s.d)}</p><div class="row" style="gap:8px"><button class="btn pri xs" data-a="applySug" data-v="${s.k}" data-x="${s.v||s.uid||''}">${esc(s.btn)}</button><button class="btn ghost xs" data-a="ignoreSug" data-v="${s.k}">Ignore</button></div></div>`).join(''):`<div class="empty"><span class="big">✦</span><b>No open suggestions</b><span class="small">Quality score ${quality(d).score}/100. Preview it as a client, then continue to the audience.</span></div>`}`;
+      <div class="hint mt0">The assistant proposes; you decide.</div></div>`;
   } else if(t==='q'){
     if(!sel) body = `<div class="empty"><span class="big">☝︎</span><span>Select a question to edit it.</span></div>`;
     else body = qSettings(sel);
@@ -1641,15 +1624,7 @@ A.addQ = el=>{
 };
 A.addQGo = el=>{ const t=el.dataset.v; const s=S.draft.sections.find(x=>x.theme===t); const r=$('input[name="aq"]:checked'); const c=$('#aqCustom').value.trim(); if(r) s.qs.push(mkQ(r.value)); else if(c) s.qs.push({uid:'q'+(UID++),lib:null,theme:t,type:'rating',text:c,core:false,custom:true,ai:false,mapped:true,required:false,na:true,fu:{on:false,max:1,trig:3,vague:true,obj:['root'],guide:''},showIf:null}); closeModal(); rerender(); };
 A.previewRespondent = ()=>{ S.rx=null; go('respond'); };
-A.toAudience = ()=>{
-  const d=S.draft; const qs=allQs(d); const blockers=[];
-  if(qs.some(q=>q.custom&&!q.mapped)) blockers.push('An AI-generated question is not mapped to a theme.');
-  if(!qs.some(q=>['nps','csat','rating','agree','text'].includes(q.type))) blockers.push('Add at least one answerable question.');
-  if(!d.name.trim()) blockers.push('Survey title is empty.');
-  const warns=[]; if(qs.some(q=>q.double)) warns.push('One question is double-barrelled.');
-  if(blockers.length||warns.length){ openModal(`<div class="eyebrow">Pre-publish validation</div><h2>${blockers.length?'Fix before continuing':'Continue with a warning?'}</h2>${blockers.map(b=>`<div class="alert warn mb8">${ic('alert','sm')}<div>${esc(b)}</div></div>`).join('')}${warns.map(b=>`<div class="alert info mb8">${ic('alert','sm')}<div>${esc(b)}<span> The quality check suggests splitting it.</span></div></div>`).join('')}<div class="acts"><button class="btn sec sm" data-a="x">Back to builder</button>${blockers.length?`<button class="btn pri sm" data-a="fixAll">${ic('spark','sm')} Fix for me</button>`:`<button class="btn pri sm" data-a="go" data-v="audience">Continue anyway</button>`}</div>`); return; }
-  go('audience');
-};
+A.toAudience = ()=>{ go('audience'); };
 A.fixAll = ()=>{ const d=S.draft; allQs(d).filter(q=>q.double).forEach(()=>A.applySug({dataset:{v:'split'}})); allQs(d).filter(q=>q.custom&&!q.mapped).forEach(q=>{q.theme='TIM';q.mapped=true;}); closeModal(); rerender(); toast('Fixed: question split and mapped. Review, then continue.'); };
 
 /* ==========================================================================
@@ -1683,16 +1658,12 @@ function defaultSeg(){
 /* ---------------- AUDIENCE ---------------- */
 ROUTES.audience = function(){
   if(!S.draft) S.draft = buildAIDraft(['TIM','COM']);
-  if(!S.seg) S.seg = defaultSeg();
-  const g = S.seg;
+  const segs = [['WLL-LEAD','WLL leadership'],['WCL-PROC','WCL procurement']];
+  const pick = S.seg&&S.seg.pick;
   return `
-  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}<a data-a="go" data-v="builder">${esc(S.draft.name)}</a>${ic('chevron','xs')}Audience</div><h1>Who should answer?</h1><div class="sub">Dynamic segments refresh at every wave, so recurring surveys reach the current stakeholders.</div></div>
+  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}<a data-a="go" data-v="builder">${esc(S.draft.name)}</a>${ic('chevron','xs')}Audience</div><h1>Who should answer?</h1></div>
   <div class="acts"><button class="btn sec sm" data-a="go" data-v="builder">${ic('back','sm')} Builder</button><button class="btn pri" data-a="toSchedule">Continue to schedule ${ic('arrow')}</button></div></div>
-  <div class="mb12" style="margin-bottom:16px">${seg('segMode',[['new','Build a dynamic segment'],['saved','Use a saved segment']],g.mode)}</div>
-  <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start">
-    <div class="stack">${g.mode==='saved'?savedSegs():segBuilder()}</div>
-    <div class="sticky stack" id="segPrev">${segPreview()}</div>
-  </div>`;
+  <div class="grid3">${segs.map(([id,nm])=>`<button class="optcard sm" data-a="pickAud" data-v="${id}" data-n="${esc(nm)}" aria-pressed="${pick===id}" style="text-align:left"><span class="flexsb"><span class="iw">${ic('users')}</span>${pick===id?`<span class="pill acc">${ic('check','xs')} Selected</span>`:''}</span><b>${nm}</b></button>`).join('')}</div>`;
 };
 function savedSegs(){
   return S.segments.map(s=>{ const a = s.type==='Dynamic'?audience(s.rules.map(r=>({...r,op:r.op||'any'}))):null; return `<button class="optcard" data-a="pickSeg" data-v="${s.id}" aria-pressed="${S.seg.pick===s.id}" style="text-align:left"><span class="flexsb"><b style="font-size:15px">${esc(s.name)}</b><span class="pill ${s.type==='Dynamic'?'acc':''}">${s.type}</span></span><span>${s.type==='Dynamic'?s.rules.map(r=>`${ATTRS[r.attr].l}: ${r.vals.map(v=>(ATTRS[r.attr].opts().find(o=>Array.isArray(o)?o[0]===v:o===v)||[v,v])).map(o=>Array.isArray(o)?o[1]:o).join(', ')}`).join(' · '):'Hand-picked list'}</span><span class="xsmall">Owner ${esc(s.owner)} · shared with ${esc(s.shared)} · used by ${s.usedBy.length} survey${s.usedBy.length===1?'':'s'} · ${a?a.ok.length+' eligible now':(s.count+' contacts')}</span></button>`; }).join('');
@@ -1738,7 +1709,8 @@ A.ruleAdd = ()=>{ const used=new Set(S.seg.rules.map(r=>r.attr)); const k=Object
 IN.segName = el=>{ S.seg.name=el.value; };
 CH.segShare = el=>{ S.seg.share=el.value; };
 A.segSave = ()=>{ const g=S.seg; const ex=S.segments.find(s=>s.name===g.name); if(ex){ ex.rules=g.rules.map(r=>({...r})); } else S.segments.unshift({id:'SG'+(S.segments.length+1),name:g.name,type:'Dynamic',owner:me().name,shared:g.share,rules:g.rules.map(r=>({...r})),usedBy:[]}); g.saved=true; rerender(); toast(`Segment "${g.name}" saved and shared with ${g.share}.`); };
-A.toSchedule = ()=>{ const r=currentRules(); if(S.seg.mode==='saved' && !S.seg.pick){ toast('Pick a segment first.'); return; } if(r && !audience(r).ok.length){ toast('No eligible contacts in this audience.'); return; } go('schedule'); };
+A.pickAud = el=>{ S.seg={mode:'saved', pick:el.dataset.v, name:el.dataset.n}; rerender(); };
+A.toSchedule = ()=>{ if(!S.seg||!S.seg.pick){ toast('Pick a segment first.'); return; } go('schedule'); };
 
 /* ---------------- SCHEDULE ---------------- */
 function nthWorkingDay(y,m,n){ let d=new Date(y,m,1), k=0; while(true){ const w=d.getDay(); if(w!==0&&w!==6){ k++; if(k===n) return d; } d=new Date(y,m,d.getDate()+1); } }
