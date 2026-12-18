@@ -579,6 +579,7 @@ main{flex:1;min-width:0;padding:30px 40px 140px}
 .drafting div.ok{color:var(--good-ink)}
 .spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--surface-9);border-top-color:var(--accent);animation:cel-ring-spin .9s linear infinite;flex:none}
 .optcard{border:1px solid var(--border);border-radius:20px;padding:20px;background:var(--surface);cursor:pointer;transition:border-color .18s,transform .18s;display:flex;flex-direction:column;gap:10px}
+.create-options .optcard{min-height:230px;padding:28px;justify-content:space-between;font-size:20px}
 .optcard:hover{border-color:var(--accent-border)}
 .optcard[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
 .optcard .iw{width:44px;height:44px;border-radius:13px;background:var(--surface-7);color:var(--accent);display:grid;place-items:center}
@@ -1019,8 +1020,8 @@ const DEFAULT_SETTINGS = {throttleN:1,throttleD:30,minN:5,expiry:14,reminders:2,
    Core: state, helpers, icons, metrics engine, router, shell, overlays
    ========================================================================== */
 const ROLES = {
-  owner:{key:'owner',label:'Survey owner',name:'Rohit Desai',title:'Service Lead · BPS Finance & Accounts',initials:'RD',scope:'FNA',home:'home'},
-  admin:{key:'admin',label:'CX admin',name:'Priya Natarajan',title:'CX Programme Office',initials:'PN',scope:null,home:'home'},
+  owner:{key:'owner',label:'Survey owner',name:'Rohit Desai',title:'Service Lead · BPS Finance & Accounts',initials:'RD',scope:'FNA',home:'dashboard'},
+  admin:{key:'admin',label:'CX admin',name:'Priya Natarajan',title:'CX Programme Office',initials:'PN',scope:null,home:'dashboard'},
   lead:{key:'lead',label:'Leadership',name:'Arvind Kulkarni',title:'Head of GCC · Leadership',initials:'AK',scope:null,home:'dashboard'},
 };
 const S = {
@@ -1029,11 +1030,11 @@ const S = {
   surveys:SURVEYS.map(s=>({...s})), segments:SEGMENTS.map(s=>({...s})), cases:CASES.map(c=>({...c,log:[...c.log]})),
   library:LIB.map(q=>({...q})), responses:RESPONSES, extraResponses:[], overrides:{},
   draft:null, createMode:'ai',
-  ai:{bu:'BPS',type:'Periodic service',acc:'Group companies',eng:'AP',level:'Decision makers & influencers',len:'Under 3 minutes',
+  ai:{bu:'BPS',type:'Periodic service',acc:'Group companies',eng:'AP',departments:['AP'],themes:['TIM','COM'],nps:true,csat:true,level:'Decision makers & influencers',len:'Under 3 minutes',
       prompt:'Monthly check on AP processing for our Group-company finance teams. Focus on turnaround time and how well we keep them informed. Keep it under 3 minutes.'},
   b:{sel:null,tab:'ai'},
   seg:null, sched:null, rx:null,
-  dash:{q:CURQ,bu:'All',dept:'All',ctype:'All',acc:'All',stype:'All',owner:'All',cut:'acc',metric:'nps'},
+  dash:{q:CURQ,bu:'All',dept:'All',ctype:'All',acc:'All',stype:'All',owner:'All',cut:'acc',metric:'nps'}, dashTab:'overview',
   ins:{q:CURQ,theme:'All',sent:'All',search:'',bu:'All'},
   resp:{survey:'All',band:'All',theme:'All',sent:'All',hasCase:'All'},
   casesView:'board', surveysTab:'mine', contactsTab:'accounts', libSel:'TIM', cal:{y:2026,m:11},
@@ -1154,10 +1155,11 @@ const ROUTES = {};
 const FLOW = [
   ['create','Create with AI'],['builder','Build & check'],['audience','Pick audience'],['schedule','Schedule & send'],
   ['respond','Client responds'],['cases','Close the loop'],['insights','Read the comments'],['dashboard','Leadership view']];
-function parseHash(){ const h=(location.hash||'#/home').slice(2).split('/'); return {r:h[0]||'home', p:h.slice(1)}; }
-function go(route){ const h='#/'+route; if(location.hash===h) render(); else location.hash=h; }
+function parseHash(){ const h=(location.hash||'#/dashboard').slice(2).split('/'); return {r:h[0]||'dashboard', p:h.slice(1)}; }
+function go(route){ if(route==='home') route='dashboard'; if(route==='insights'){S.dashTab='insights';route='dashboard';} const h='#/'+route; if(location.hash===h) render(); else location.hash=h; }
 function render(){
   const {r,p} = parseHash();
+  if(r==='home'||r==='insights'){ if(r==='insights') S.dashTab='insights'; location.replace('#/dashboard'); return; }
   const fn = ROUTES[r] || ROUTES.home;
   S.visited.add(r);
   $('#main').innerHTML = `<div class="page">${fn(...p)}</div>`;
@@ -1179,33 +1181,24 @@ function renderTop(){
 function renderSide(){
   const {r} = parseHash();
   const openCases = S.cases.filter(c=>c.status!=='Closed' && (S.role!=='owner' || c.owner===me().name)).length;
-  const groups = S.role==='lead' ? [
-    ['Overview',[['dashboard','chart','Leadership dashboard'],['insights','chat','Text insights'],['cases','flag','Cases',openCases]]],
-    ['Programme',[['surveys','list','All surveys'],['calendar','calendar','Survey calendar']]],
-  ] : [
-    ['Work',[['home','home','Home'],['surveys','list','Surveys'],['templates','template','Templates'],['library','book','Theme library']]],
-    ['Reach',[['contacts','users','Accounts & segments'],['calendar','calendar','Survey calendar']]],
-    ['Listen & act',[['responses','inbox','Responses'],['cases','flag','Cases',openCases],['insights','chat','Text insights'],['dashboard','chart','Dashboards']]],
+  const groups = [
+    ['Work',[['dashboard','chart','Dashboard'],['surveys','list','Surveys'],['responses','inbox','Responses'],['cases','flag','Cases',openCases]]],
     ...(S.role==='admin'?[['Admin',[['admin','sliders','Programme settings']]]]:[]),
   ];
   const act = {builder:'surveys',create:'surveys',audience:'surveys',schedule:'surveys',survey:'surveys',case:'cases'}[r] || r;
   $('#side').className = 'side'+(S.sidebar?'':' collapsed');
   $('#side').innerHTML = (S.role!=='lead'?`<button class="btn pri sm create" data-a="go" data-v="create" title="New survey">${ic('plus','sm')}<span>New survey</span></button>`:'') +
-    groups.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,i,l,c])=>`<button class="nav" data-a="go" data-v="${k}" ${act===k?'aria-current="page"':''} title="${l}">${ic(i)}<span>${l}</span>${c?`<span class="cnt">${c}</span>`:''}</button>`).join('')).join('') +
-    `<div class="foot"><div class="grp">Prototype</div><button class="nav" data-a="go" data-v="respond" ${r==='respond'?'aria-current="page"':''} title="Respondent view">${ic('phone')}<span>Respondent view</span></button><button class="nav" data-a="toggleSide" title="Collapse sidebar">${ic(S.sidebar?'back':'chevron')}<span>Collapse</span></button></div>`;
+    groups.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,i,l,c])=>`<button class="nav" data-a="${k==='dashboard'?'dashHome':'go'}" data-v="${k}" ${act===k?'aria-current="page"':''} title="${l}">${ic(i)}<span>${l}</span>${c?`<span class="cnt">${c}</span>`:''}</button>`).join('')).join('');
 }
 function renderFlow(){
-  const {r} = parseHash();
-  const host = $('#flow');
-  if(S.role==='lead'){ host.innerHTML=''; return; }
-  if(!S.flowOpen){ host.innerHTML = `<div class="flow-mini"><button class="btn pri sm" data-a="flowOpen">${ic('play','sm')} Main-flow walkthrough</button></div>`; return; }
-  const idx = FLOW.findIndex(f=>f[0]===r);
-  host.innerHTML = `<nav class="flow" aria-label="Main flow walkthrough"><span class="fl">Main flow</span>${FLOW.map(([k,l],i)=>`<button class="st ${S.visited.has(k)&&i!==idx?'done':''}" data-a="go" data-v="${k}" ${i===idx?'aria-current="step"':''}><i>${S.visited.has(k)&&i!==idx?'✓':i+1}</i>${l}</button>`).join('')}<button class="iconbtn sm x" data-a="flowClose" aria-label="Hide walkthrough" title="Hide walkthrough">${ic('x','xs')}</button></nav>`;
+  $('#flow').innerHTML='';
 }
 
 /* ---------- actions & events ---------- */
 const A = {
   go:(el)=>{ closeModal(); go(el.dataset.v); },
+  dashHome:()=>{ S.dashTab='overview'; go('dashboard'); },
+  dashTab:(el)=>{ S.dashTab=el.dataset.v; rerender(); },
   closeModal:(el,e)=>{ if(el.dataset.self && e.target!==el) return; closeModal(); },
   x:()=>closeModal(),
   toggleSide:()=>{ S.sidebar=!S.sidebar; renderSide(); },
@@ -1246,74 +1239,7 @@ const QLAB = ['Q2 FY26','Q3 FY26','Q4 FY26','Q1 FY27','Q2 FY27','Q3 FY27'];
    ========================================================================== */
 
 /* ---------------- HOME ---------------- */
-ROUTES.home = function(){
-  if(S.role==='lead') return ROUTES.dashboard();
-  if(S.role==='admin') return homeAdmin();
-  const m = me();
-  const cur = filterR({q:CURQ}), prev = filterR({q:CURQ-1});
-  const n1 = calcNps(cur), n0 = calcNps(prev);
-  const mySurveys = S.surveys.filter(s=>s.owner===m.name);
-  const myCases = S.cases.filter(c=>c.owner===m.name && c.status!=='Closed');
-  const overdue = myCases.filter(c=>slaInfo(c).over).length;
-  const comments = cur.filter(r=>r.comment).slice(0,3);
-  const upcoming = [
-    {d:'18 Dec 2026',n:'Payroll service pulse',o:'Meera Pillai',c:'~'+audience([{attr:'eng',op:'any',vals:['PAY']}]).ok.length,mine:false},
-    {d:'05 Jan 2027',n:'AP processing — monthly service review',o:'Rohit Desai',c:'~'+audience(S.segments[0].rules.map(r=>({...r,op:'any'}))).ok.length,mine:true,notice:'Pre-send notice on 01 Jan'},
-    {d:'07 Jan 2027',n:'Record-to-report — monthly review',o:'Rohit Desai',c:'~'+audience(S.segments[1].rules.map(r=>({...r,op:'any'}))).ok.length,mine:true},
-  ];
-  return `
-  <div class="ph"><div><div class="eyebrow">Home · ${esc(m.title)}</div><h1>Good evening, ${esc(m.name.split(' ')[0])}</h1><div class="sub">Here's what needs you today.</div></div>
-  <div class="acts"><button class="btn sec sm" data-a="go" data-v="dashboard">${ic('chart','sm')} My dashboard</button><button class="btn pri" data-a="go" data-v="create">${ic('spark')} Create a survey</button></div></div>
-  <div class="panel mb12" style="margin-bottom:18px"><div class="eyebrow">Prototype · main flow</div><h2>From a one-line brief to a closed loop.</h2><p>Walk through the P1 flow: describe a survey and let AI draft it from the theme library, fix what the quality check flags, pick a reusable segment, schedule recurring waves, answer as a client (with AI follow-up probes), close the case, then see it land in text insights and the leadership view.</p><div class="row mt16"><button class="btn sm" style="background:#fff;color:var(--panel)" data-a="go" data-v="create">${ic('play','sm')} Start the walkthrough</button><button class="btn sm" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)" data-a="role" data-v="lead">See it as leadership</button></div></div>
-  <div class="grid4 mb12" style="margin-bottom:18px">
-    ${tile('Live surveys', mySurveys.filter(s=>s.status==='Live').length, ` / ${mySurveys.length}`, `${mySurveys.filter(s=>s.status==='Draft').length} draft`, '', 'list')}
-    ${tile('Responses · '+QUARTERS[CURQ], cur.length, '', `${prev.length} last quarter`, '', 'inbox')}
-    ${tile('NPS · your scope', n1.score==null?'—':sign(n1.score), '', n0.score!=null&&n1.score!=null?`${n1.score>=n0.score?'▲':'▼'} ${Math.abs(n1.score-n0.score)} vs last quarter · n ${n1.n}`:'', n1.score>=n0.score?'up':'down', 'target')}
-    ${tile('Open cases', myCases.length, '', overdue?`${overdue} past SLA`:'All within SLA', overdue?'down':'up', 'flag')}
-  </div>
-  <div class="grid2">
-    <div class="card"><h3>${ic('flag','sm')} Needs your attention <span class="meta">${myCases.length} open</span></h3>
-      <ul class="list-plain">${myCases.slice(0,5).map(c=>{const s=slaInfo(c);return `<li style="cursor:pointer" data-a="go" data-v="case/${c.id}"><span class="pill ${c.trigger.startsWith('NPS')||c.trigger.startsWith('CSAT')?'s1':'s3'}">${esc(c.trigger)}</span><div style="flex:1;min-width:0"><b class="small" style="display:block">${esc(c.id)} · ${esc(ACC[c.acc].name)} · ${esc(ENG[c.eng].name)}</b><span class="xsmall muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">"${esc(c.text)}"</span></div><span class="pill ${s.over?'warn':'acc'}">${s.label}</span></li>`}).join('')}</ul></div>
-    <div class="card"><h3>${ic('calendar','sm')} Upcoming waves <span class="meta"><a data-a="go" data-v="calendar">Calendar</a></span></h3>
-      <ul class="list-plain">${upcoming.map(u=>`<li><div class="tile" style="padding:6px 10px;min-width:62px;text-align:center;border-radius:12px;gap:0"><b style="font-size:18px;line-height:1.1">${u.d.slice(0,2)}</b><span class="xsmall muted">${u.d.slice(3,6)}</span></div><div style="flex:1"><b class="small" style="display:block">${esc(u.n)}</b><span class="xsmall muted">${esc(u.o)} · ${u.c} recipients after throttling${u.notice?` · ${u.notice}`:''}</span></div>${u.mine?`<button class="btn sec xs" data-a="go" data-v="survey/S-101">Review</button>`:''}</li>`).join('')}</ul></div>
-  </div>
-  <div class="card mt16"><h3>${ic('chat','sm')} Latest comments from your clients <span class="meta"><a data-a="go" data-v="insights">Text insights</a></span></h3>
-    <div class="grid3">${comments.map(r=>commentCard(r)).join('')}</div></div>
-  <div class="card mt16"><h3>${ic('edit','sm')} Drafts</h3><ul class="list-plain">
-    ${S.draft&&S.draft.status==='Draft'?`<li><span class="pill">Draft</span><b class="small" style="flex:1">${esc(S.draft.name)}</b><button class="btn sec xs" data-a="go" data-v="builder">Continue</button></li>`:''}
-    <li><span class="pill">Draft</span><b class="small" style="flex:1">Vendor master TAT pulse</b><span class="xsmall muted">edited 12 Dec</span></li></ul></div>`;
-};
-function homeAdmin(){
-  const engCovered = new Set(S.responses.filter(r=>r.q===CURQ).map(r=>r.eng)).size;
-  const throttled = CONTACTS.filter(c=>isThrottled(c)).length;
-  const probes = S.responses.filter(r=>r.q>=4 && r.sent==='neg');
-  const answered = probes.filter(r=>r.probe).length;
-  const byDept = DEPTS.map(d=>{ const combos=[]; ENGAGEMENTS.filter(e=>e.dept===d.id).forEach(e=>ACCOUNTS.forEach(a=>{ if(accServices(a).includes(e.id)) combos.push(e.id+'|'+a.id); })); const done=new Set(S.responses.filter(r=>r.q===CURQ&&r.dept===d.id).map(r=>r.eng+'|'+r.acc)); const cov=combos.filter(k=>done.has(k)).length; return {d,pct:Math.round(cov/combos.length*100),cov,tot:combos.length,rr:[38,46,33,41,52,37][DEPTS.indexOf(d)]};});
-  const acc = {TIM:88,QUA:84,COM:81,RES:86,EXP:91,VAL:77,OWN:79};
-  return `
-  <div class="ph"><div><div class="eyebrow">CX programme office</div><h1>Programme health</h1><div class="sub">Coverage, response rates and AI quality across IT and BPS.</div></div>
-  <div class="acts"><button class="btn sec sm" data-a="go" data-v="admin">${ic('sliders','sm')} Settings</button><button class="btn pri sm" data-a="go" data-v="library">${ic('book','sm')} Theme library</button></div></div>
-  <div class="grid4" style="margin-bottom:18px">
-    ${tile('Account × engagement coverage', Math.round(byDept.reduce((a,x)=>a+x.cov,0)/byDept.reduce((a,x)=>a+x.tot,0)*100), '%', `${byDept.reduce((a,x)=>a+x.cov,0)} of ${byDept.reduce((a,x)=>a+x.tot,0)} pairs had a wave this quarter`, 'up','target')}
-    ${tile('Response rate', 41, '%', '▼ 3 pts vs last quarter', 'down','inbox')}
-    ${tile('Contacts held by throttling', throttled, '', `rule: ${S.settings.throttleN} per ${S.settings.throttleD} days`, '','shield')}
-    ${tile('AI follow-up answer rate', Math.round(answered/Math.max(1,probes.length)*100), '%', `${answered} of ${probes.length} low scores probed`, 'up','spark')}
-  </div>
-  <div class="grid2">
-    <div class="card"><h3>Coverage by department <span class="meta">account × engagement pairs with a wave this quarter</span></h3><div class="bars">${byDept.map(x=>barRow(x.d.name, x.pct, null, 100, `${x.d.bu} · ${x.cov} of ${x.tot}`)).join('')}</div></div>
-    <div class="card"><h3>Response rate by department <span class="meta">completed ÷ delivered</span></h3><div class="bars">${byDept.map(x=>barRow(x.d.name, x.rr, null, 100, x.d.bu)).join('')}</div></div>
-  </div>
-  <div class="grid2 mt16">
-    <div class="card"><h3>${ic('spark','sm')} Theme-tagging agreement with reviewers <span class="meta">target ≥ 80%</span></h3><div class="bars">${Object.entries(acc).map(([k,v])=>`<div class="bar"><span class="l">${themeName(k)}</span><div class="track"><div class="fill" style="width:${v}%;${v<80?'background:var(--warn-ink)':''}"></div></div><span class="n">${v}%<small>sample 40</small></span></div>`).join('')}</div>
-      <div class="alert warn mt12">${ic('alert','sm')}<div>Value &amp; business impact and Ownership are below target.<span> Review 40 corrected tags and update the theme examples.</span></div></div></div>
-    <div class="card"><h3>${ic('shield','sm')} Recent audit events</h3><ul class="list-plain small">
-      <li><span class="pill">Config</span><span style="flex:1">Minimum sample changed 3 → 5 (reason: leadership reporting)</span><span class="xsmall muted">12 Dec</span></li>
-      <li><span class="pill">Export</span><span style="flex:1">Rohit Desai exported 142 responses (FNA scope)</span><span class="xsmall muted">11 Dec</span></li>
-      <li><span class="pill">Library</span><span style="flex:1">TIM-BPS wording v1 → v2 (continues trend)</span><span class="xsmall muted">05 Dec</span></li>
-      <li><span class="pill">Override</span><span style="flex:1">Throttle override for C-0917 follow-up (reason: escalation)</span><span class="xsmall muted">03 Dec</span></li>
-      <li><span class="pill">Privacy</span><span style="flex:1">Erasure request completed for 1 contact (Client Z)</span><span class="xsmall muted">28 Nov</span></li></ul></div>
-  </div>`;
-}
+ROUTES.home = ()=>ROUTES.dashboard();
 
 /* ---------------- SURVEYS ---------------- */
 function surveyStats(s){
@@ -1328,8 +1254,8 @@ ROUTES.surveys = function(){
   const st = S.surveyStatus||'All';
   const shownList = st==='All'?list:list.filter(s=>s.status===st);
   return `
-  <div class="ph"><div><div class="eyebrow">Surveys</div><h1>Surveys</h1><div class="sub">Results roll up into dashboards automatically.</div></div>
-  <div class="acts">${S.role!=='lead'?`<button class="btn sec sm" data-a="go" data-v="templates">${ic('template','sm')} From template</button><button class="btn pri" data-a="go" data-v="create">${ic('spark')} Create a survey</button>`:''}</div></div>
+  <div class="ph"><div><h1>Surveys</h1></div>
+  <div class="acts">${S.role!=='lead'?`<button class="btn sec sm" data-a="createOpen" data-v="tpl">${ic('template','sm')} From template</button><button class="btn pri" data-a="go" data-v="create">${ic('spark')} Create a survey</button>`:''}</div></div>
   ${S.role==='owner'?`<div class="tabs"><button data-a="surveysTab" data-v="mine" ${S.surveysTab==='mine'?'aria-current="page"':''}>My surveys</button><button data-a="surveysTab" data-v="scope" ${S.surveysTab==='scope'?'aria-current="page"':''}>My department</button></div>`:''}
   <div class="flexsb mb12">${seg('surveyStatus',['All','Live','Scheduled','Draft','Closed'],st)}<span class="small muted">${shownList.length} surveys</span></div>
   <div class="card" style="padding:6px 10px"><div class="scroll-x"><table class="tbl"><thead><tr><th>Survey</th><th>Status</th><th>Owner</th><th>Cadence · next wave</th><th class="r">Responses (qtr)</th><th class="r">NPS</th><th class="r">CSAT</th><th class="r">Resp. rate</th></tr></thead><tbody>
@@ -1345,10 +1271,10 @@ function lastWaveThemes(engId){
   return HEAT_THEMES.map(t=>({t,...calcTheme(list,t)})).filter(x=>x.n>=minN()).sort((a,b)=>a.pct-b.pct);
 }
 ROUTES.create = function(){
-  const opts = [['ai','spark','Create with AI','Recommended'],['tpl','template','From a template',''],['copy','copy','Copy a survey',''],['blank','edit','Start blank','']];
+  const opts = [['ai','spark','Create with AI','Recommended'],['tpl','template','From a template','']];
   return `
   <div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}New survey</div><h1>Create a survey</h1><div class="sub">Pick how you want to start.</div></div></div>
-  <div class="grid4">${opts.map(([k,i,t,b])=>`<button class="optcard sm" data-a="createOpen" data-v="${k}" style="text-align:left"><span class="flexsb"><span class="iw">${ic(i)}</span>${b?`<span class="pill acc">${b}</span>`:''}</span><b>${t}</b></button>`).join('')}</div>`;
+  <div class="grid2 create-options">${opts.map(([k,i,t,b])=>`<button class="optcard" data-a="createOpen" data-v="${k}" style="text-align:left"><span class="flexsb"><span class="iw">${ic(i)}</span>${b?`<span class="pill acc">${b}</span>`:''}</span><b>${t}</b></button>`).join('')}</div>`;
 };
 function openCreateWizard(){
   const m=S.cw.mode, step=S.cw.step||1;
@@ -1361,14 +1287,18 @@ function openCreateWizard(){
       body=`<div class="grid2">
         <div class="field"><span class="flabel">Business</span>${seg('aiBu',['IT','BPS'],S.ai.bu)}</div>
         <div class="field"><span class="flabel">Survey type</span>${sel('aiType',['Periodic service','Relationship','Project milestone','Project closure','Pulse'],S.ai.type,'style="width:100%"')}</div>
-        <div class="field"><span class="flabel">Engagement</span>${sel('aiEng',engs.map(e=>[e.id,e.name+' · '+DEPT[e.dept].name]),S.ai.eng,'style="width:100%"')}</div>
+        <div class="field"><span class="flabel">Engagement</span>${sel('aiEng',engs.map(e=>[e.id,e.name]),S.ai.eng,'style="width:100%"')}</div>
+        <div class="field" style="grid-column:1/-1"><span class="flabel">Departments</span><div class="row" style="gap:12px">${R_DEPT.map(dep=>`<label class="check"><input type="checkbox" data-ch="aiDepartment" data-v="${dep}" ${S.ai.departments.includes(dep)?'checked':''}><span>${esc(dep)}</span></label>`).join('')}</div></div>
         <div class="field"><span class="flabel">Accounts</span>${sel('aiAcc',['Group companies'],S.ai.acc,'style="width:100%"')}</div>
         <div class="field"><span class="flabel">Stakeholders</span>${sel('aiLevel',['Decision makers & influencers','Decision makers only','All stakeholders'],S.ai.level,'style="width:100%"')}</div>
         <div class="field"><span class="flabel">Length</span>${seg('aiLen',['Under 2 minutes','Under 3 minutes','Under 5 minutes'],S.ai.len)}</div>
       </div>`;
       foot=`<button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="cwNext">Next ${ic('arrow','sm')}</button>`;
+    } else if(step===2){
+      body=`<div class="field"><span class="flabel">Themes</span><div class="row" style="gap:12px">${THEMES.filter(t=>!t.core).map(t=>`<label class="check"><input type="checkbox" data-ch="aiTheme" data-v="${t.code}" ${S.ai.themes.includes(t.code)?'checked':''}><span>${esc(t.name)}</span></label>`).join('')}</div></div><div class="field"><span class="flabel">End of survey</span><div class="row" style="gap:8px"><button class="chipsel" data-a="aiMetric" data-v="nps" aria-pressed="${S.ai.nps}">NPS</button><button class="chipsel" data-a="aiMetric" data-v="csat" aria-pressed="${S.ai.csat}">Overall CSAT</button></div></div>`;
+      foot=`<button class="btn sec sm" data-a="cwBack">${ic('back','sm')} Back</button><button class="btn pri sm" data-a="cwNext">Next ${ic('arrow','sm')}</button>`;
     } else {
-      body=`<div class="field"><label class="lbl" for="aiPrompt">Describe the survey in your own words</label><textarea id="aiPrompt" class="textarea" data-in="aiPrompt" rows="4">${esc(S.ai.prompt)}</textarea><div class="hint">The assistant maps your words to approved themes.</div></div>`;
+      body=`<div class="field"><label class="lbl" for="aiPrompt">Describe the survey in your own words</label><textarea id="aiPrompt" class="textarea" data-in="aiPrompt" rows="4">${esc(S.ai.prompt)}</textarea></div>`;
       foot=`<button class="btn sec sm" data-a="cwBack">${ic('back','sm')} Back</button><button class="btn pri sm" data-a="aiGenerate">${ic('spark','sm')} Draft my survey</button>`;
     }
   } else if(m==='tpl'){
@@ -1382,16 +1312,19 @@ function openCreateWizard(){
     foot=`<button class="btn sec sm" data-a="x">Cancel</button>`;
   } else {
     title='Start blank';
-    body=`<p class="small muted">Starts with the locked core questions (NPS and CSAT). Add themes in the builder.</p>`;
+    body=`<p class="small muted">Starts with your current themes and departments. Edit the wording in the builder.</p>`;
     foot=`<button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="blankSurvey">${ic('arrow','sm')} Open the builder</button>`;
   }
-  const stepLabel = m==='ai'?`<span class="xsmall muted">Step ${step} of 2</span>`:'';
+  const stepLabel = m==='ai'?`<span class="xsmall muted">Step ${step} of 3</span>`:'';
   openModal(`<div class="flexsb" style="align-items:center"><div class="eyebrow">New survey</div>${stepLabel}</div><h2 style="margin:4px 0 14px">${title}</h2>${body}<div class="acts">${foot}</div>`, true);
 }
 function templateCard(t){ return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="flexsb"><span class="pill acc">${esc(t.bu==='Both'?'IT & BPS':t.bu)}</span><span class="xsmall muted">${t.usage} surveys · ${t.rr}% resp.</span></div><b style="font-size:16px;letter-spacing:-.02em">${esc(t.name)}</b><div class="small muted">${esc(t.type)} · ${esc(t.cadence)} · ≈ ${t.mins} min · ${t.qs.length} questions</div><div>${t.themes.map(c=>`<span class="pill" style="margin:0 4px 4px 0">${c==='OVR'?ic('lock','xs')+' ':''}${themeName(c)}</span>`).join('')}</div><div class="row mt8" style="margin-top:auto"><button class="btn pri sm" data-a="useTemplate" data-v="${t.id}">Use template</button><button class="btn ghost sm" data-a="previewTemplate" data-v="${t.id}">${ic('eye','sm')} Preview</button></div></div>`; }
 A.createOpen = el=>{ S.cw={mode:el.dataset.v, step:1}; openCreateWizard(); };
-A.cwNext = ()=>{ S.cw.step=2; openCreateWizard(); };
-A.cwBack = ()=>{ S.cw.step=1; openCreateWizard(); };
+A.cwNext = ()=>{ if(S.cw.step===1 && !S.ai.departments.length) return toast('Select at least one department.'); if(S.cw.step===2 && !S.ai.themes.length) return toast('Select at least one theme.'); S.cw.step++; openCreateWizard(); };
+A.cwBack = ()=>{ S.cw.step--; openCreateWizard(); };
+CH.aiDepartment=el=>{ const k=el.dataset.v,a=S.ai.departments; S.ai.departments=el.checked?[...new Set([...a,k])]:a.filter(x=>x!==k); };
+CH.aiTheme=el=>{ const k=el.dataset.v,a=S.ai.themes; S.ai.themes=el.checked?[...new Set([...a,k])]:a.filter(x=>x!==k); };
+A.aiMetric=el=>{ const k=el.dataset.v; S.ai[k]=!S.ai[k]; openCreateWizard(); };
 A.aiBu = el=>{ S.ai.bu=el.dataset.v; S.ai.type = S.ai.bu==='IT'?'Project milestone':'Periodic service'; if(S.cw) return openCreateWizard(); rerender(); };
 A.aiLen = el=>{ S.ai.len=el.dataset.v; if(S.cw) return openCreateWizard(); rerender(); };
 CH.aiType = el=>{ S.ai.type=el.value; };
@@ -1401,17 +1334,14 @@ CH.aiLevel = el=>{ S.ai.level=el.value; };
 IN.aiPrompt = el=>{ S.ai.prompt=el.value; };
 A.aiGenerate = ()=>{
   S.cw=null;
-  const focus = detectThemes(S.ai.prompt);
-  const lw = lastWaveThemes(S.ai.eng);
+  const focus = S.ai.themes;
   const steps = [
-    `Reading the theme library (${S.library.length} approved questions)`,
-    `Matching your brief → ${focus.map(themeName).join(', ')}`,
-    lw.length?`Checking last waves for ${ENG[S.ai.eng].name} → lowest theme: ${themeName(lw[0].t)} (${lw[0].mean.toFixed(2)}/5)`:`No earlier waves for ${ENG[S.ai.eng].name}`,
-    'Adding locked core questions (NPS, overall CSAT)',
-    'Running quality and length checks'];
-  openModal(`<div class="eyebrow">${ic('spark','xs')} AI survey assistant</div><h2>Drafting your survey…</h2><div class="drafting" id="drafting">${steps.map((s,i)=>`<div data-i="${i}"><span class="spin" style="visibility:hidden"></span><span>${esc(s)}</span></div>`).join('')}</div><p class="small muted mt16">Library-first: approved questions are reused wherever they fit.</p>`);
+    `Setting up ${S.ai.departments.length} departments`,
+    `Adding ${focus.length} themes`,
+    'Preparing department ratings and comments'];
+  openModal(`<div class="eyebrow">${ic('spark','xs')} AI survey assistant</div><h2>Drafting your survey…</h2><div class="drafting" id="drafting">${steps.map((s,i)=>`<div data-i="${i}"><span class="spin" style="visibility:hidden"></span><span>${esc(s)}</span></div>`).join('')}</div>`);
   let i=0; const rows=$$('#drafting div');
-  const tick=()=>{ if(i>0){ rows[i-1].className='ok'; rows[i-1].querySelector('.spin').outerHTML=ic('check','sm'); } if(i<rows.length){ rows[i].className='on'; rows[i].querySelector('.spin').style.visibility='visible'; i++; setTimeout(tick, 520);} else { setTimeout(()=>{ S.draft = buildAIDraft(focus); S.b={sel:null,tab:'ai'}; closeModal(); go('builder'); toast('Draft ready: 7 questions, mostly from the library. Review the suggestions on the right.'); }, 350);} };
+  const tick=()=>{ if(i>0){ rows[i-1].className='ok'; rows[i-1].querySelector('.spin').outerHTML=ic('check','sm'); } if(i<rows.length){ rows[i].className='on'; rows[i].querySelector('.spin').style.visibility='visible'; i++; setTimeout(tick, 520);} else { setTimeout(()=>{ S.draft = buildAIDraft(focus); S.srx=null; S.b={sel:null,tab:'ai'}; closeModal(); go('builder'); }, 350);} };
   tick();
 };
 function detectThemes(t){
@@ -1435,32 +1365,22 @@ function mkQ(libId, extra={}){
 function libFor(theme, bu, type){ return S.library.filter(q=>q.theme===theme && (q.applies==='Both'||q.applies===bu) && (!type||q.type===type) && !q.retired); }
 function buildAIDraft(focus){
   const bu = S.ai.bu, dept = ENG[S.ai.eng].dept;
-  const secs = [{theme:'OVR',qs:[mkQ('OVR-NPS'),mkQ('OVR-CSAT')]}];
-  focus.forEach(t=>{
-    const r = libFor(t,bu).find(q=>q.type==='rating'||q.type==='agree');
-    if(!r) return;
-    const qs=[mkQ(r.id,{fu:{on:t==='TIM',max:2,trig:3,vague:true,obj:['root','impact','fix'],guide:t==='TIM'?'Focus on which requests slip and what the delay holds up.':''}})];
-    if(t==='TIM'){
-      qs.push({uid:'q'+(UID++),lib:null,theme:null,type:'rating',text:'How satisfied are you with the speed and accuracy of invoice processing?',core:false,custom:true,ai:true,mapped:false,double:true,required:false,na:false,fu:{on:false,max:1,trig:3,vague:true,obj:['root'],guide:''},showIf:null});
-      qs.push(mkQ('TIM-TXT',{showIf:'Show if turnaround rating ≤ 3'}));
-    }
-    secs.push({theme:t,qs});
-  });
-  secs.push({theme:'CLOSE',qs:[mkQ('OVR-CLOSE')]});
+  const secs=focus.map(t=>{ const lib=libFor(t,bu,'rating')[0]||libFor(t,bu,'agree')[0]; return {theme:t,qs:[lib?mkQ(lib.id,{na:true}):{uid:'q'+(UID++),lib:null,theme:t,type:'rating',text:`How would you rate ${themeName(t).toLowerCase()}?`,na:true,required:true,fu:{on:false,max:2,trig:3,vague:true,obj:['root','impact','fix'],guide:''}}]}; });
   const eng = ENG[S.ai.eng];
-  return {id:'S-110', name:`${eng.name} — monthly check (${S.ai.acc})`, type:S.ai.type, bu, dept, acc:S.ai.acc, eng:S.ai.eng, conf:'Internal stakeholders', langs:['English'], status:'Draft', version:1, ignored:{}, sections:secs, src:'AI'};
+  return {id:'S-110', name:`${eng.name} — monthly check (${S.ai.acc})`, type:S.ai.type, bu, dept, departments:[...S.ai.departments],metrics:{nps:S.ai.nps,csat:S.ai.csat},metricQuestions:{nps:'How likely are you to recommend this department?',csat:'Overall, how satisfied are you with this department?'},structured:true, acc:S.ai.acc, eng:S.ai.eng, conf:'Internal stakeholders', langs:['English'], status:'Draft', version:1, ignored:{}, sections:secs, src:'AI'};
 }
 function draftFromTemplate(t){
-  const bu = t.bu==='Both'?'BPS':t.bu;
-  const secs=[]; const by={};
-  t.qs.forEach(id=>{ const l=S.library.find(x=>x.id===id); const key = id==='OVR-CLOSE'?'CLOSE':l.theme; if(!by[key]){by[key]={theme:key,qs:[]}; secs.push(by[key]);} by[key].qs.push(mkQ(id)); });
-  const close = secs.findIndex(s=>s.theme==='CLOSE'); if(close>-1) secs.push(secs.splice(close,1)[0]);
-  return {id:'S-110', name:t.name+' — draft', type:t.type, bu, dept:me().scope||(bu==='IT'?'ERP':'FNA'), acc:'Group companies', eng:bu==='IT'?'SAP':'AP', conf:'Internal stakeholders', langs:['English'], status:'Draft', version:1, ignored:{}, sections:secs, src:'Template'};
+  const old={...S.ai};
+  S.ai.bu=t.bu==='Both'?'BPS':t.bu; S.ai.eng=S.ai.bu==='IT'?'SAP':'AP';
+  const themes=t.themes.filter(code=>THEME[code]&&!THEME[code].core);
+  const d=buildAIDraft(themes.length?themes:['TIM']);
+  S.ai=old; d.name=t.name+' — draft'; d.type=t.type; d.src='Template';
+  return d;
 }
 A.useTemplate = el=>{ S.draft = draftFromTemplate(TEMPLATES.find(t=>t.id===el.dataset.v)); S.b={sel:null,tab:'ai'}; S.cw=null; closeModal(); go('builder'); toast('Template loaded. Core questions are locked; everything else is editable.'); };
-A.previewTemplate = el=>{ const t=TEMPLATES.find(x=>x.id===el.dataset.v); openModal(`<div class="eyebrow">Template preview</div><h2>${esc(t.name)}</h2><p class="small muted">${esc(t.type)} · ${esc(t.cadence)} · ≈ ${t.mins} min</p><ol class="small" style="padding-left:18px">${t.qs.map(id=>{const l=S.library.find(x=>x.id===id);return `<li style="margin-bottom:6px">${esc(fillText(l.text))} <span class="pill">${themeName(l.theme)}</span>${l.core?' <span class="pill acc">'+ic('lock','xs')+' core</span>':''}</li>`}).join('')}</ol><div class="acts"><button class="btn sec sm" data-a="x">Close</button><button class="btn pri sm" data-a="useTemplate" data-v="${t.id}">Use template</button></div>`); };
+A.previewTemplate = el=>{ const t=TEMPLATES.find(x=>x.id===el.dataset.v); openModal(`<div class="eyebrow">Template preview</div><h2>${esc(t.name)}</h2><p class="small muted">${esc(t.type)}</p><div class="small mt12">${t.themes.filter(code=>THEME[code]&&!THEME[code].core).map(code=>`<div class="mt8">${esc(themeName(code))} · each selected department rates 1–5 or N/A and can comment</div>`).join('')}</div><div class="acts"><button class="btn sec sm" data-a="x">Close</button><button class="btn pri sm" data-a="useTemplate" data-v="${t.id}">Use template</button></div>`); };
 A.copySurvey = el=>{ const s=S.surveys.find(x=>x.id===el.dataset.v); const t=TEMPLATES.find(x=>x.type===s.type)||TEMPLATES[0]; S.draft=draftFromTemplate(t); S.draft.name='Copy of '+s.name; S.draft.src='Copy'; closeModal(); S.cw=null; go('builder'); toast('Copied. The source survey is linked for trend continuity.'); };
-A.blankSurvey = ()=>{ S.draft={id:'S-110',name:'Untitled survey',type:'Periodic service',bu:'BPS',dept:me().scope||'FNA',acc:'Group companies',eng:'AP',conf:'Internal stakeholders',langs:['English'],status:'Draft',version:1,ignored:{},sections:[{theme:'OVR',qs:[{...mkQ('OVR-NPS'),core:false},{...mkQ('OVR-CSAT'),core:false}]}],src:'Blank'}; closeModal(); S.cw=null; go('builder'); };
+A.blankSurvey = ()=>{ S.draft=buildAIDraft(S.ai.themes); S.draft.name='Untitled survey'; S.draft.src='Blank'; S.srx=null; closeModal(); S.cw=null; go('builder'); };
 function fillText(t){ const d=S.draft; const eng = d?ENG[d.eng]:ENG.AP; return t.replace('{team}', eng.dept==='FNA'||DEPT[eng.dept].bu==='BPS'?'our '+eng.name+' team':'our '+eng.name+' team').replace('{service}', eng.name).replace('{period}', d&&/Project/.test(d.type)?'phase':'month'); }
 
 /* ---------------- BUILDER ---------------- */
@@ -1510,8 +1430,21 @@ function qCard(q, idx){
     <div class="qa">${q.core?'':`<button class="iconbtn sm" data-a="moveQ" data-v="${q.uid}" data-d="-1" title="Move up">${ic('up','xs')}</button><button class="iconbtn sm" data-a="moveQ" data-v="${q.uid}" data-d="1" title="Move down">${ic('chevdown','xs')}</button><button class="iconbtn sm" data-a="delQ" data-v="${q.uid}" title="Remove">${ic('trash','xs')}</button>`}</div>
     <div class="qh">${tags}</div><div class="qt">${esc(fillText(q.text))}</div>${qPreview(q)}</div>`;
 }
+function structuredBuilder(){
+  const d=S.draft;
+  const ratingRows=()=>d.departments.map(dep=>`<div class="flexsb" style="gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)"><b class="small">${esc(dep)}</b><div class="scale">${[1,2,3,4,5].map(n=>`<span>${n}</span>`).join('')}<span>N/A</span></div></div>`).join('');
+  return `<div class="ph"><div><div class="crumb"><a data-a="go" data-v="surveys">Surveys</a>${ic('chevron','xs')}Builder</div><input class="input" data-in="draftName" value="${esc(d.name)}" aria-label="Survey title" style="font-size:20px;font-weight:800;max-width:620px"></div><div class="acts"><button class="btn sec sm" data-a="previewRespondent">Preview form</button><button class="btn sec sm" data-a="saveDraft">Save draft</button><button class="btn pri" data-a="toAudience">Continue to audience ${ic('arrow')}</button></div></div>
+    <div class="row mb12" style="gap:10px"><span class="small muted">Departments: ${d.departments.map(esc).join(', ')}</span><button class="btn sec xs" data-a="editDraftDepartments">Edit departments</button></div>
+    <div class="builder"><div class="stack">${d.sections.map((s,i)=>`<div class="card qcard ${S.b.sel===s.qs[0].uid?'sel':''}" data-a="selQ" data-v="${s.qs[0].uid}"><div class="flexsb"><h3>${i+1}. ${esc(themeName(s.theme))}</h3><button class="btn sec xs" data-a="selQ" data-v="${s.qs[0].uid}">Edit question &amp; follow-up</button></div><div class="qt small mb12">${esc(s.qs[0].text)}</div>${ratingRows()}<div class="field mt16 mb0"><span class="flabel">Comments</span><div class="textph">Add comments about ${esc(themeName(s.theme).toLowerCase())} (optional)</div></div></div>`).join('')}
+    ${(d.metrics.nps||d.metrics.csat)?`<div class="card"><h3>Overall ratings</h3>${d.metrics.nps?`<div class="field"><label class="flabel" for="metricQuestion-nps">NPS question</label><input class="input" id="metricQuestion-nps" data-in="metricQuestion" data-v="nps" value="${esc(d.metricQuestions.nps)}">${d.departments.map(dep=>`<div class="small mt8">${esc(dep)} · 0–10 or N/A</div>`).join('')}</div>`:''}${d.metrics.csat?`<div class="field mb0"><label class="flabel" for="metricQuestion-csat">Overall CSAT question</label><input class="input" id="metricQuestion-csat" data-in="metricQuestion" data-v="csat" value="${esc(d.metricQuestions.csat)}">${d.departments.map(dep=>`<div class="small mt8">${esc(dep)} · 1–5 or N/A</div>`).join('')}</div>`:''}</div>`:''}</div><div class="rp sticky" id="rp">${rightPanel()}</div></div>`;
+}
+IN.metricQuestion=el=>{ S.draft.metricQuestions[el.dataset.v]=el.value; };
+A.editDraftDepartments=()=>openModal(`<h2>Departments</h2><div class="row mt16" style="gap:12px">${R_DEPT.map(dep=>`<label class="check"><input type="checkbox" data-ch="draftDepartment" data-v="${dep}" ${S.draft.departments.includes(dep)?'checked':''}><span>${esc(dep)}</span></label>`).join('')}</div><div class="acts"><button class="btn pri sm" data-a="draftDepartmentsDone">Done</button></div>`);
+CH.draftDepartment=el=>{ const a=S.draft.departments,k=el.dataset.v; if(!el.checked&&a.length===1){el.checked=true;return toast('Keep at least one department.');} S.draft.departments=el.checked?[...new Set([...a,k])]:a.filter(x=>x!==k); };
+A.draftDepartmentsDone=()=>{ closeModal();rerender(); };
 ROUTES.builder = function(){
   if(!S.draft){ S.draft = buildAIDraft(['TIM','COM']); }
+  if(S.draft.structured) return structuredBuilder();
   const d = S.draft; const qual = quality(d); let n=0;
   const engs = ENGAGEMENTS.filter(e=>DEPT[e.dept].bu===d.bu);
   return `
@@ -1526,7 +1459,14 @@ ROUTES.builder = function(){
     <div class="rp sticky" id="rp">${rightPanel()}</div>
   </div>`;
 };
+function structuredRightPanel(){
+  const t=S.b.tab, q=S.b.sel?findQ(S.b.sel).q:null;
+  const tabs=`<div class="tabs" style="margin-bottom:14px"><button data-a="bTab" data-v="ai" ${t==='ai'?'aria-current="page"':''}>${ic('spark','xs')} Assistant</button><button data-a="bTab" data-v="q" ${t==='q'?'aria-current="page"':''}>Question</button></div>`;
+  if(t==='q') return tabs+(q?qSettings(q):`<div class="card small muted">Select a theme question to edit its wording and AI follow-up.</div>`);
+  return tabs+`<div class="card ai"><h3>${ic('spark','sm')} Survey assistant</h3><p class="small muted">Keep one rating question and one comment box per theme. Select a theme question to work on it.</p>${q?`<div class="small mb12"><b>${esc(themeName(q.theme))}</b><br>${esc(q.text)}</div><div class="row" style="gap:8px"><button class="btn sec sm" data-a="structuredSuggest" data-v="${q.uid}">Suggest wording</button><button class="btn sec sm" data-a="structuredEnableProbe" data-v="${q.uid}">Set up AI follow-up</button></div>${S.b.suggestion?.uid===q.uid?`<div class="cmt small mt12">${esc(S.b.suggestion.text)}</div><button class="btn pri sm mt8" data-a="structuredUseSuggestion" data-v="${q.uid}">Use this wording</button>`:''}`:''}<div class="hint">Suggestions are for review; the survey owner applies them.</div></div>`;
+}
 function rightPanel(){
+  if(S.draft?.structured) return structuredRightPanel();
   const d=S.draft; const t=S.b.tab; const sel=S.b.sel?findQ(S.b.sel).q:null;
   const tabs = `<div class="tabs" style="margin-bottom:14px"><button data-a="bTab" data-v="ai" ${t==='ai'?'aria-current="page"':''}>${ic('spark','xs')} Assistant</button><button data-a="bTab" data-v="q" ${t==='q'?'aria-current="page"':''}>Question</button></div>`;
   let body='';
@@ -1557,12 +1497,12 @@ function qSettings(q){
   const objs = [['root','Root cause'],['example','Example'],['impact','Impact'],['fix','Expected fix'],['clarify','Clarify']];
   const canFu = q.type!=='text' || true;
   return `<div class="card"><h3>Question</h3>
-    ${q.lib?`<div class="small mb8">${esc(fillText(q.text))}</div><div class="row" style="gap:6px">${q.core?`<span class="pill acc">${ic('lock','xs')} Locked core question</span>`:`<button class="btn sec xs" data-a="editLib" data-v="${q.uid}">${ic('edit','xs')} Edit wording</button><span class="xsmall muted">Library ${esc(q.lib)} · read-only</span>`}</div>`
+    ${q.lib&&!S.draft.structured?`<div class="small mb8">${esc(fillText(q.text))}</div><div class="row" style="gap:6px">${q.core?`<span class="pill acc">${ic('lock','xs')} Locked core question</span>`:`<button class="btn sec xs" data-a="editLib" data-v="${q.uid}">${ic('edit','xs')} Edit wording</button><span class="xsmall muted">Library ${esc(q.lib)} · read-only</span>`}</div>`
       :`<textarea class="textarea" style="min-height:74px" data-in="qText" data-v="${q.uid}">${esc(q.text)}</textarea>`}
     <hr class="sep">
-    <div class="grid2"><div><span class="flabel">Type</span><div class="small"><b>${qTypeLabel(q.type)}</b></div></div><div><span class="flabel">Theme</span>${q.lib?`<div class="small"><b>${esc(th?th.name:'')}</b></div>`:sel('qTheme',[['','— choose —'],...HEAT_THEMES.concat(['OWN','EAS','CMP','INN']).map(c=>[c,themeName(c)])],q.theme||'',`data-v="${q.uid}" style="width:100%"`)}</div></div>
-    ${q.core?'':`<div class="toggle-row"><div class="t"><b>Required</b><span>Respondent must answer</span></div>${sw('qReq',q.required,q.uid)}</div>`}
-    ${(q.type==='rating'||q.type==='agree')?`<div class="toggle-row"><div class="t"><b>"Not applicable" option</b><span>Recommended for ratings</span></div>${sw('qNa',q.na,q.uid)}</div>`:''}
+    <div class="grid2"><div><span class="flabel">Type</span><div class="small"><b>${qTypeLabel(q.type)}</b></div></div><div><span class="flabel">Theme</span>${q.lib||S.draft.structured?`<div class="small"><b>${esc(th?th.name:'')}</b></div>`:sel('qTheme',[['','— choose —'],...HEAT_THEMES.concat(['OWN','EAS','CMP','INN']).map(c=>[c,themeName(c)])],q.theme||'',`data-v="${q.uid}" style="width:100%"`)}</div></div>
+    ${q.core||S.draft.structured?'':`<div class="toggle-row"><div class="t"><b>Required</b><span>Respondent must answer</span></div>${sw('qReq',q.required,q.uid)}</div>`}
+    ${(q.type==='rating'||q.type==='agree')&&!S.draft.structured?`<div class="toggle-row"><div class="t"><b>"Not applicable" option</b><span>Recommended for ratings</span></div>${sw('qNa',q.na,q.uid)}</div>`:''}
   </div>
   <div class="card mt12 ai"><h3>${ic('spark','sm')} AI follow-up <span class="meta"></span></h3>
     <div class="toggle-row" style="padding-top:0"><div class="t"><b>Probe this answer</b><span>${S.settings.aiFollow?'Ask 1–2 tailored questions when triggered':'Switched off by CX admin'}</span></div>${sw('fuOn',q.fu.on,q.uid,!S.settings.aiFollow)}</div>
@@ -1586,7 +1526,10 @@ IN.draftName = el=>{ S.draft.name=el.value; };
 CH.dType = el=>{ S.draft.type=el.value; };
 CH.dEng = el=>{ S.draft.eng=el.value; rerender(); };
 CH.dAcc = el=>{ S.draft.acc=el.value; };
-IN.qText = el=>{ const {q}=findQ(el.dataset.v); q.text=el.value; const c=$(`.qcard[data-v="${q.uid}"] .qt`); if(c) c.textContent=el.value; };
+IN.qText = el=>{ const {q}=findQ(el.dataset.v); if(S.draft.structured&&q.lib){q.lib=null;q.custom=true;} q.text=el.value; const c=$(`.qcard[data-v="${q.uid}"] .qt`); if(c) c.textContent=el.value; };
+A.structuredSuggest=el=>{ const q=findQ(el.dataset.v).q; S.b.suggestion={uid:q.uid,text:`How satisfied are you with ${themeName(q.theme).toLowerCase()} for each department?`}; patch('rp',rightPanel()); };
+A.structuredUseSuggestion=el=>{ const q=findQ(el.dataset.v).q; if(S.b.suggestion?.uid!==q.uid)return; q.text=S.b.suggestion.text; q.lib=null; q.custom=true; S.b.suggestion=null; rerender(); };
+A.structuredEnableProbe=el=>{ const q=findQ(el.dataset.v).q; q.fu.on=true; S.b.tab='q'; rerender(); };
 CH.qTheme = el=>{ const {q}=findQ(el.dataset.v); q.theme=el.value||null; q.mapped=!!el.value; rerender(); };
 A.qReq = el=>{ const {q}=findQ(el.dataset.v); q.required=!q.required; patch('rp',rightPanel()); };
 A.qNa = el=>{ const {q}=findQ(el.dataset.v); q.na=!q.na; rerender(); };
@@ -1632,7 +1575,7 @@ A.addQ = el=>{
   openModal(`<div class="eyebrow">${esc(themeName(t))}</div><h2>Add a question</h2>${libs.length?`<span class="flabel">From the library</span>${libs.map(q=>`<label class="check mt8"><input type="radio" name="aq" value="${q.id}"> <span>${esc(fillText(q.text))} <span class="pill">${qTypeLabel(q.type)}</span></span></label>`).join('')}<hr class="sep">`:''}<span class="flabel">Or write a custom question</span><input class="input" id="aqCustom" placeholder="Custom question text"><div class="hint">Mapped to ${esc(themeName(t))} and counts toward its average.</div><div class="acts"><button class="btn sec sm" data-a="x">Cancel</button><button class="btn pri sm" data-a="addQGo" data-v="${t}">Add</button></div>`);
 };
 A.addQGo = el=>{ const t=el.dataset.v; const s=S.draft.sections.find(x=>x.theme===t); const r=$('input[name="aq"]:checked'); const c=$('#aqCustom').value.trim(); if(r) s.qs.push(mkQ(r.value)); else if(c) s.qs.push({uid:'q'+(UID++),lib:null,theme:t,type:'rating',text:c,core:false,custom:true,ai:false,mapped:true,required:false,na:true,fu:{on:false,max:1,trig:3,vague:true,obj:['root'],guide:''},showIf:null}); closeModal(); rerender(); };
-A.previewRespondent = ()=>{ S.rx=null; go('respond'); };
+A.previewRespondent = ()=>{ S.rx=null; S.srx=null; go('respond'); };
 A.toAudience = ()=>{ go('audience'); };
 A.fixAll = ()=>{ const d=S.draft; allQs(d).filter(q=>q.double).forEach(()=>A.applySug({dataset:{v:'split'}})); allQs(d).filter(q=>q.custom&&!q.mapped).forEach(q=>{q.theme='TIM';q.mapped=true;}); closeModal(); rerender(); toast('Fixed: question split and mapped. Review, then continue.'); };
 
@@ -1733,121 +1676,91 @@ CH.audDept = el=>{ S.aud.dept=el.value; rerender(); };
 A.toSchedule = ()=>{ if(!S.aud) S.aud={bus:'All',loc:'All',dept:'All'}; const a=S.aud; const parts=[a.bus,a.dept,a.loc].filter(x=>x&&x!=='All'); S.seg={mode:'saved', pick:'filtered', name:parts.length?parts.join(' · '):'All stakeholders'}; go('schedule'); };
 
 /* ---------------- SCHEDULE ---------------- */
-function nthWorkingDay(y,m,n){ let d=new Date(y,m,1), k=0; while(true){ const w=d.getDay(); if(w!==0&&w!==6){ k++; if(k===n) return d; } d=new Date(y,m,d.getDate()+1); } }
 function defaultSched(){
-  const d=S.draft||{eng:'AP'};
-  return {mode:'recurring',freq:'Monthly',nth:3,time:'10:00',start:0,count:12,label:'{Mon} {YYYY}',reminders:S.settings.reminders,remInt:S.settings.remInt,expiry:S.settings.expiry,notice:2,
-    sender:'BPS Service Excellence <feedback@service.example>',subject:`2 minutes on ${ENG[d.eng].name} this month?`,
-    body:`Dear {first name},\n\nYour view of ${ENG[d.eng].name} for {account} in {wave} helps us improve. The survey takes about 2 minutes and your answers are visible to authorized users.\n\nThank you,\n{owner name}`, scheduled:false};
+  return {mode:'once',freq:'Monthly',date:'2027-01-05',time:'10:00',channels:['mail'],scheduled:false};
 }
-const START_MONTHS = [[0,'Jan 2027'],[1,'Feb 2027'],[2,'Mar 2027']];
+function schedDate(sc){
+  if(sc.mode==='now') return new Date(NOW);
+  const [y,m,d]=(sc.date||'2027-01-05').split('-').map(Number);
+  const [h,min]=(sc.time||'10:00').split(':').map(Number);
+  return new Date(y,m-1,d,h,min);
+}
 function waveDates(sc){
-  const out=[]; const step = sc.freq==='Quarterly'?3:1;
-  for(let i=0;i<Math.min(4,sc.count||4);i++){ const mi = sc.start + i*step; const y=2027+Math.floor(mi/12), m=mi%12; out.push(sc.freq==='Weekly'? new Date(2027,0,5+7*i) : nthWorkingDay(y,m,sc.nth)); }
-  return out;
+  const first=schedDate(sc);
+  if(sc.mode!=='recurring') return [first];
+  return Array.from({length:4},(_,i)=>{
+    if(sc.freq==='Daily') return new Date(first.getFullYear(),first.getMonth(),first.getDate()+i,first.getHours(),first.getMinutes());
+    if(sc.freq==='Weekly') return new Date(first.getFullYear(),first.getMonth(),first.getDate()+7*i,first.getHours(),first.getMinutes());
+    const month=first.getMonth()+i;
+    const lastDay=new Date(first.getFullYear(),month+1,0).getDate();
+    return new Date(first.getFullYear(),month,Math.min(first.getDate(),lastDay),first.getHours(),first.getMinutes());
+  });
 }
 const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function scheduleRecipients(){
+  const a=S.aud||{bus:'All',loc:'All',dept:'All'};
+  return RESPONDENTS.filter(r=>(a.bus==='All'||r.bus===a.bus)&&(a.loc==='All'||r.loc===a.loc)&&(a.dept==='All'||r.dept===a.dept));
+}
+function scheduleWhen(sc){
+  const d=schedDate(sc);
+  return sc.mode==='now'?'Send now':`${sc.mode==='recurring'?sc.freq+' from ':'Once on '}${WD[d.getDay()]} ${fd(d)} · ${sc.time} IST`;
+}
 ROUTES.schedule = function(){
-  if(!S.draft) S.draft = buildAIDraft(['TIM','COM']);
-  if(!S.seg) S.seg = defaultSeg();
-  if(!S.sched) S.sched = defaultSched();
-  const sc=S.sched; const rules=currentRules(); const aud = rules?audience(rules):{ok:CONTACTS.slice(0,24),m:CONTACTS.slice(0,24),thr:[],opted:[],bounced:[]};
-  const waves = sc.mode==='recurring'?waveDates(sc):[sc.mode==='now'?NOW:nthWorkingDay(2027,0,3)];
-  const overlap = aud.ok.filter(c=>c.engs.includes('SAP')).length;
-  const sample = aud.ok[0]||CONTACTS[0];
-  const fillMerge = t => t.replace(/{first name}/g, sample.name.split(' ')[0]).replace(/{account}/g, ACC[sample.acc].name).replace(/{wave}/g, sc.mode==='recurring'?`${MON[waves[0].getMonth()]} ${waves[0].getFullYear()}`:'December 2026').replace(/{owner name}/g, me().name).replace(/{service}/g, ENG[S.draft.eng].name);
-  return `
-  <div class="ph"><div><div class="crumb"><a data-a="go" data-v="builder">${esc(S.draft.name)}</a>${ic('chevron','xs')}<a data-a="go" data-v="audience">Audience</a>${ic('chevron','xs')}Schedule</div><h1>Schedule and send</h1><div class="sub">Reminders go only to non-responders; throttling applies at every wave.</div></div>
-  <div class="acts"><button class="btn sec sm" data-a="go" data-v="audience">${ic('back','sm')} Audience</button><button class="btn pri" data-a="reviewSend">Review &amp; schedule ${ic('send')}</button></div></div>
-  <div class="grid3" style="align-items:start">
-    <div class="stack">
-      <div class="card"><h3>${ic('send','sm')} Channel</h3>
-        <div class="grid2" style="gap:8px">
-          <button class="optcard" aria-pressed="true" style="padding:12px;text-align:left"><b style="font-size:14px">${ic('mail','sm')} Email</b><span class="xsmall">Unique link per contact</span></button>
-          <button class="optcard" style="padding:12px;text-align:left;opacity:.6;cursor:not-allowed" disabled><b style="font-size:14px">Microsoft Teams</b><span class="xsmall">${pillPhase('P2')}</span></button>
-          <button class="optcard" style="padding:12px;text-align:left;opacity:.6;cursor:not-allowed" disabled><b style="font-size:14px">WhatsApp</b><span class="xsmall">${pillPhase('P3')}</span></button>
-          <button class="optcard" style="padding:12px;text-align:left" data-a="qrInfo"><b style="font-size:14px">${ic('link','sm')} Link / QR</b><span class="xsmall">Open audiences</span></button>
-        </div>
-        <div class="field mt12"><span class="flabel">Sender</span><input class="input" value="${esc(sc.sender)}" data-in="scSender"></div>
-        <div class="toggle-row"><div class="t"><b>Embed first question in the email</b><span>One-click rating</span></div><span class="row" style="gap:8px">${pillPhase('P2')}${sw('noop',false,'',true)}</span></div>
-      </div>
-      <div class="card"><h3>${ic('mail','sm')} Invitation <span class="meta"><button class="btn ghost xs" data-a="aiInvite">${ic('spark','xs')} Rewrite with AI</button></span></h3>
-        <div class="field"><span class="flabel">Subject</span><input class="input" data-in="scSubject" value="${esc(sc.subject)}"></div>
-        <div class="field"><span class="flabel">Message</span><textarea class="textarea" rows="7" data-in="scBody" id="scBody">${esc(sc.body)}</textarea><div class="mt8">${['{first name}','{account}','{wave}','{service}','{owner name}'].map(m=>`<button class="chipsel" data-a="merge" data-v="${m}">${m}</button>`).join('')}</div></div>
-      </div>
-    </div>
-    <div class="stack">
-      <div class="card"><h3>${ic('calendar','sm')} When</h3>
-        <div class="mb12">${seg('scMode',[['now','Send now'],['once','Once, later'],['recurring','Recurring']],sc.mode)}</div>
-        ${sc.mode==='recurring'?`
-        <div class="grid2">
-          <div class="field"><span class="flabel">Frequency</span>${sel('scFreq',['Weekly','Monthly','Quarterly'],sc.freq,'style="width:100%"')}</div>
-          <div class="field"><span class="flabel">On</span>${sel('scNth',[[1,'1st working day'],[2,'2nd working day'],[3,'3rd working day'],[5,'5th working day']],sc.nth,'style="width:100%"')}</div>
-          <div class="field"><span class="flabel">Time (IST)</span>${sel('scTime',['09:00','10:00','11:30','15:00'],sc.time,'style="width:100%"')}</div>
-          <div class="field"><span class="flabel">Starts</span>${sel('scStart',START_MONTHS,sc.start,'style="width:100%"')}</div>
-          <div class="field"><span class="flabel">Ends after</span>${sel('scCount',[[6,'6 waves'],[12,'12 waves'],[24,'24 waves'],[0,'No end date']],sc.count,'style="width:100%"')}</div>
-          <div class="field"><span class="flabel">Wave label</span><input class="input" style="min-height:36px;font-size:13px" value="${esc(sc.label)}" data-in="scLabel"></div>
-        </div>`:sc.mode==='once'?`<div class="field"><span class="flabel">Send on</span><div class="input" style="display:flex;align-items:center;font-size:13.5px">Tue 05 Jan 2027 · 10:00 IST</div></div>`:`<div class="alert info">${ic('send','sm')}<div>Invitations go out as soon as you confirm.<span> Throttling still applies.</span></div></div>`}
-        <hr class="sep">
-        <div class="grid2">
-          <div class="field"><span class="flabel">Reminders (non-responders)</span>${seg('scRem',[['0','0'],['1','1'],['2','2'],['3','3']],String(sc.reminders))}</div>
-          <div class="field"><span class="flabel">Every</span>${sel('scRemInt',[[2,'2 working days'],[3,'3 working days'],[5,'5 working days']],sc.remInt,'style="width:100%"')}</div>
-          <div class="field mb0"><span class="flabel">Link expires after</span>${sel('scExp',[[7,'7 days'],[14,'14 days'],[21,'21 days']],sc.expiry,'style="width:100%"')}</div>
-          <div class="field mb0"><span class="flabel">Pre-send notice to me</span>${sel('scNotice',[[1,'1 working day'],[2,'2 working days']],sc.notice,'style="width:100%"')}</div>
-        </div>
-        <div class="toggle-row mt8"><div class="t"><b>Skip weekends &amp; holiday calendar</b><span>Holiday calendars arrive in P2</span></div><span class="row" style="gap:8px">${pillPhase('P2')}</span></div>
-      </div>
-    </div>
-    <div class="stack">
-      <div class="card"><h3>${ic('clock','sm')} ${sc.mode==='recurring'?'Next waves':'Wave'} <span class="meta">${aud.ok.length} eligible today</span></h3>
-        <table class="tbl"><thead><tr><th>Wave</th><th>Sends</th><th class="r">Recipients</th></tr></thead><tbody>
-        ${waves.map((w,i)=>`<tr><td><b>${sc.mode==='recurring'?MON[w.getMonth()]+' '+w.getFullYear():'One-time'}</b></td><td class="small">${WD[w.getDay()]} ${fd(w)}${sc.mode!=='now'?' · '+sc.time:''}</td><td class="r tnum">~${Math.max(0,aud.ok.length-(i?2:0))}</td></tr>`).join('')}</tbody></table>
-        ${overlap?`<div class="alert warn mt12">${ic('alert','sm')}<div>${overlap} of these contacts are also in the "SAP AMS · all stakeholders" segment (next wave 14 Jan).<span> Throttling will hold them for whichever survey is second.</span></div></div>`:''}
-      </div>
-      <div class="card"><h3>${ic('eye','sm')} Invitation preview <span class="meta">as ${esc(sample.name.split(' ')[0])}</span></h3>
-        <div class="cmt"><div class="meta"><b>From:</b> ${esc(sc.sender)}</div><div class="meta"><b>Subject:</b> ${esc(fillMerge(sc.subject))}</div><div class="body" style="white-space:pre-line;margin-top:8px">${esc(fillMerge(sc.body))}</div>
-        <div class="mt12"><span class="btn pri sm" style="pointer-events:none">Start the survey</span></div>
-        <div class="xsmall muted mt12">Responses are accessible within assigned roles · <u>Privacy notice</u> · <u>Unsubscribe</u></div></div>
-      </div>
-    </div>
-  </div>`;
+  if(!S.draft) S.draft=buildAIDraft(['TIM','COM']);
+  if(!S.sched) S.sched=defaultSched();
+  const sc=S.sched;
+  return `<div class="ph"><div><div class="crumb"><a data-a="go" data-v="builder">${esc(S.draft.name)}</a>${ic('chevron','xs')}<a data-a="go" data-v="audience">Audience</a>${ic('chevron','xs')}Schedule</div><h1>Schedule and send</h1></div><div class="acts"><button class="btn sec sm" data-a="go" data-v="audience">${ic('back','sm')} Audience</button></div></div>
+    <div class="card" style="max-width:560px"><h3>${ic('calendar','sm')} ${sc.scheduled?'Scheduled':'Ready to schedule'}</h3><div class="small">${esc(S.draft.name)}</div><div class="small muted mt8">${scheduleRecipients().length} recipients</div>${sc.scheduled?`<div class="small mt12">${esc(scheduleWhen(sc))}</div>`:''}<button class="btn pri mt16" data-a="openSchedule">${sc.scheduled?'View schedule':'Continue'} ${ic('arrow','sm')}</button></div>`;
 };
-A.scMode = el=>{ S.sched.mode=el.dataset.v; rerender(); };
-A.scRem = el=>{ S.sched.reminders=Number(el.dataset.v); rerender(); };
-CH.scFreq = el=>{ S.sched.freq=el.value; rerender(); };
-CH.scNth = el=>{ S.sched.nth=Number(el.value); rerender(); };
-CH.scTime = el=>{ S.sched.time=el.value; rerender(); };
-CH.scStart = el=>{ S.sched.start=Number(el.value); rerender(); };
-CH.scCount = el=>{ S.sched.count=Number(el.value); rerender(); };
-CH.scRemInt = el=>{ S.sched.remInt=Number(el.value); };
-CH.scExp = el=>{ S.sched.expiry=Number(el.value); };
-CH.scNotice = el=>{ S.sched.notice=Number(el.value); };
-IN.scSender = el=>{ S.sched.sender=el.value; };
-IN.scSubject = el=>{ S.sched.subject=el.value; };
-IN.scBody = el=>{ S.sched.body=el.value; };
-IN.scLabel = el=>{ S.sched.label=el.value; };
-A.merge = el=>{ const t=$('#scBody'); const p=t.selectionStart||t.value.length; t.value=t.value.slice(0,p)+el.dataset.v+t.value.slice(p); S.sched.body=t.value; rerender(); };
-A.aiInvite = ()=>{ S.sched.subject=`Quick check-in: how is ${ENG[S.draft.eng].name} working for you?`; S.sched.body=`Dear {first name},\n\nWe'd value 2 minutes of your time on how ${ENG[S.draft.eng].name} served {account} in {wave}. Your answers are visible to authorized users and go straight to the team that runs the service.\n\nThank you for helping us improve,\n{owner name}`; rerender(); toast('Invitation rewritten. Edit anything before sending.'); };
-A.qrInfo = ()=>toast('Open links and QR codes are for open audiences; responses are excluded from account scores unless matched.');
-A.noop = ()=>{};
-A.reviewSend = ()=>{
-  const sc=S.sched; const rules=currentRules(); const a = rules?audience(rules):{ok:CONTACTS.slice(0,24),m:CONTACTS.slice(0,24),thr:[],opted:[],bounced:[]};
-  const w = sc.mode==='recurring'?waveDates(sc)[0]:nthWorkingDay(2027,0,3);
-  openModal(`<div class="eyebrow">Pre-send summary</div><h2>Ready to ${sc.mode==='now'?'send':'schedule'}?</h2>
-    <dl class="kv mt12"><dt>Survey</dt><dd>${esc(S.draft.name)} · v${S.draft.version}</dd><dt>Audience</dt><dd>${a.ok.length} contacts <span class="muted">(${a.m.length} matched − ${a.opted.length} opted out − ${a.bounced.length} bounced − ${a.thr.length} throttled)</span></dd><dt>Channel</dt><dd>Email · unique tokenised links</dd>
-    <dt>Schedule</dt><dd>${sc.mode==='recurring'?`${sc.freq}, ${sc.nth===1?'1st':sc.nth===2?'2nd':sc.nth===3?'3rd':sc.nth+'th'} working day, ${sc.time} IST · first wave ${WD[w.getDay()]} ${fd(w)} · ${sc.count?sc.count+' waves':'no end'}`:sc.mode==='now'?'Now':'Once on '+fd(w)}</dd>
-    <dt>Reminders</dt><dd>${sc.reminders} · every ${sc.remInt} working days · non-responders only</dd><dt>Link expiry</dt><dd>${sc.expiry} days</dd><dt>AI follow-ups</dt><dd>${allQs(S.draft).filter(q=>q.fu.on).length} question(s) · ${S.settings.aiFollow?'enabled':'off (admin kill switch)'}</dd></dl>
-    <ul class="checklist mt12"><li><span class="ok">${ic('check','sm')}</span>Survey validated</li><li><span class="ok">${ic('check','sm')}</span>Opt-out link and privacy notice included</li><li><span class="ok">${ic('check','sm')}</span>Sender domain verified (SPF/DKIM/DMARC)</li></ul>
-    <div class="acts"><button class="btn sec sm" data-a="x">Back</button><button class="btn pri sm" data-a="confirmSend">${ic('send','sm')} ${sc.mode==='now'?'Send now':'Schedule'}</button></div>`);
+ROUTES.schedule.after=()=>{ if(!S.sched.scheduled && !$('#overlay').innerHTML) openScheduleStep(1); };
+function openScheduleStep(step){
+  const sc=S.sched; sc.step=step;
+  let body='';
+  if(step===1){
+    body=`<div class="eyebrow">Step 1 of 3</div><h2>When?</h2>
+      <div class="field mt16"><span class="flabel">Send</span>${seg('scMode',[['now','Now'],['once','Once, later'],['recurring','Recurring']],sc.mode)}</div>
+      ${sc.mode==='recurring'?`<div class="field"><label class="flabel" for="scFreq">Frequency</label>${sel('scFreq',['Daily','Weekly','Monthly'],sc.freq,'id="scFreq" style="width:100%"')}</div>`:''}
+      ${sc.mode!=='now'?`<div class="grid2"><div class="field"><label class="flabel" for="scDate">${sc.mode==='recurring'?'First send date':'Send date'}</label><input class="input" id="scDate" type="date" min="2026-12-17" value="${esc(sc.date)}" data-in="scDate"></div><div class="field"><label class="flabel" for="scTime">Time (IST)</label><input class="input" id="scTime" type="time" value="${esc(sc.time)}" data-in="scTime"></div></div>`:''}
+      <div class="acts"><button class="btn sec sm" data-a="scheduleBackAudience">Back</button><button class="btn pri sm" data-a="scheduleNext">Next ${ic('arrow','sm')}</button></div>`;
+  } else if(step===2){
+    body=`<div class="eyebrow">Step 2 of 3</div><h2>Channels</h2><div class="stack mt16" style="gap:10px">
+      ${[['mail','Email'],['whatsapp','WhatsApp'],['link','Unique link']].map(([k,label])=>`<button class="optcard" data-a="scChannel" data-v="${k}" aria-pressed="${sc.channels.includes(k)}" style="text-align:left;padding:14px"><b>${label}</b></button>`).join('')}</div>
+      <div class="acts"><button class="btn sec sm" data-a="scheduleBack">Back</button><button class="btn pri sm" data-a="scheduleNext">Preview ${ic('arrow','sm')}</button></div>`;
+  } else {
+    const n=scheduleRecipients().length;
+    body=`<div class="eyebrow">Step 3 of 3</div><h2>Preview</h2>
+      <dl class="kv mt16"><dt>Survey</dt><dd>${esc(S.draft.name)}</dd><dt>Recipients</dt><dd>${n}</dd><dt>When</dt><dd>${esc(scheduleWhen(sc))}</dd><dt>Channels</dt><dd>${sc.channels.map(k=>({mail:'Email',whatsapp:'WhatsApp',link:'Unique link'})[k]).join(', ')}</dd></dl>
+      <div class="acts"><button class="btn sec sm" data-a="scheduleBack">Back</button><button class="btn pri sm" data-a="confirmSend">${sc.mode==='now'?'Send now':'Schedule'}</button></div>`;
+  }
+  openModal(body);
+}
+A.openSchedule=()=>openScheduleStep(1);
+A.scMode=el=>{ S.sched.mode=el.dataset.v; openScheduleStep(1); };
+CH.scFreq=el=>{ S.sched.freq=el.value; };
+IN.scDate=el=>{ S.sched.date=el.value; };
+IN.scTime=el=>{ S.sched.time=el.value; };
+A.scChannel=el=>{ const c=S.sched.channels; const k=el.dataset.v; S.sched.channels=c.includes(k)?c.filter(x=>x!==k):[...c,k]; openScheduleStep(2); };
+A.scheduleBackAudience=()=>{ closeModal(); go('audience'); };
+A.scheduleBack=()=>openScheduleStep(S.sched.step-1);
+A.scheduleNext=()=>{
+  const sc=S.sched;
+  if(sc.step===1 && sc.mode!=='now'){
+    const d=schedDate(sc);
+    if(!sc.date || !sc.time || Number.isNaN(d.getTime())){ toast('Choose a date and time.'); return; }
+    if(d<=NOW){ toast('Choose a future date and time.'); return; }
+  }
+  if(sc.step===2 && !sc.channels.length){ toast('Choose at least one channel.'); return; }
+  openScheduleStep(sc.step+1);
 };
-A.confirmSend = ()=>{
-  const sc=S.sched, d=S.draft; const w = sc.mode==='recurring'?waveDates(sc)[0]:nthWorkingDay(2027,0,3);
-  d.status = sc.mode==='now'?'Live':'Scheduled'; sc.scheduled=true;
-  const rec = {id:d.id,name:d.name,dept:d.dept,engs:[d.eng],type:d.type,status:d.status,cadence:sc.mode==='recurring'?`${sc.freq} · ${sc.nth===3?'3rd':sc.nth+'th'} working day`:'One-time',next:fd(w),owner:me().name,segment:S.seg.name,invited:0};
+A.confirmSend=()=>{
+  const sc=S.sched,d=S.draft,w=schedDate(sc);
+  d.status=sc.mode==='now'?'Live':'Scheduled'; sc.scheduled=true;
+  const rec={id:d.id,name:d.name,dept:d.dept,engs:[d.eng],type:d.type,status:d.status,cadence:sc.mode==='recurring'?sc.freq:'One-time',next:fd(w),owner:me().name,segment:S.seg?.name||'Selected audience',invited:0};
   const i=S.surveys.findIndex(s=>s.id===d.id); if(i>-1) S.surveys[i]=rec; else S.surveys.unshift(rec);
-  openModal(`<div class="eyebrow" style="color:var(--good-ink)">${ic('check','xs')} ${sc.mode==='now'?'Sent':'Scheduled'}</div><h2>${sc.mode==='now'?'Invitations are on their way.':`First wave goes out ${WD[w.getDay()]} ${fd(w)}.`}</h2><p class="small">You'll get a pre-send notice ${sc.notice} working day${sc.notice>1?'s':''} before each wave. Next in the walkthrough: answer the survey as a client and see the AI follow-up probe a low score.</p><div class="acts"><button class="btn sec sm" data-a="go" data-v="calendar">${ic('calendar','sm')} Survey calendar</button><button class="btn pri sm" data-a="startRespond">${ic('phone','sm')} Answer as a client</button></div>`);
+  rerender();
+  openModal(`<div class="eyebrow" style="color:var(--good-ink)">${ic('check','xs')} ${sc.mode==='now'?'Sent':'Scheduled'}</div><h2>${sc.mode==='now'?'Invitations are on their way.':`First send: ${WD[w.getDay()]} ${fd(w)}.`}</h2><div class="acts"><button class="btn sec sm" data-a="go" data-v="surveys">Surveys</button><button class="btn pri sm" data-a="startRespond">Preview form</button></div>`);
 };
-A.startRespond = ()=>{ S.rx=null; closeModal(); go('respond'); };
+A.startRespond=()=>{ S.rx=null; S.srx=null; closeModal(); go('respond'); };
 
 /* ---------------- RESPONDENT ---------------- */
 const PERSONAS = [['CT_B','Finance Controller · Group Co. B'],['CT_A','AP Lead · Group Co. A'],['CT_C','CFO · Group Co. C']];
@@ -1868,7 +1781,55 @@ function makeProbe(theme, ans, idx){
 }
 function actionable(t){ const w=(t||'').trim().split(/\s+/).length; return w>=16 && (/\d/.test(t)||/because|so that|which means|delay|held|holds/.test(t.toLowerCase())); }
 function lowFor(q,v){ if(v==null||v==='na') return false; return Number(v) <= (q.type==='nps'?q.fu.trig:q.fu.trig); }
+function structuredRespond(){
+  const d=S.draft;
+  if(!S.srx) S.srx={step:0,ratings:{},comments:{},probes:[],pendingProbe:null,done:false};
+  const r=S.srx, hasMetrics=d.metrics.nps||d.metrics.csat, total=d.sections.length+(hasMetrics?1:0);
+  if(r.done) return `<div class="ph"><h1>Thank you for your feedback.</h1></div><div class="card" style="max-width:680px"><button class="btn sec" data-a="structuredRestart">Answer again</button></div>`;
+  const metricStep=r.step===d.sections.length;
+  const s=d.sections[r.step];
+  const scale=(key,max)=>`<div class="row" role="group" aria-label="Rate ${esc(key.replace('|',' for '))}" style="gap:6px;flex-wrap:wrap">${Array.from({length:max-(max===10?0:1)+1},(_,i)=>max===10?i:i+1).map(n=>`<button class="chipsel" data-a="structuredRate" data-v="${esc(key)}" data-score="${n}" aria-pressed="${r.ratings[key]===n}">${n}</button>`).join('')}<button class="chipsel" data-a="structuredRate" data-v="${esc(key)}" data-score="na" aria-pressed="${r.ratings[key]==='na'}">N/A</button></div>`;
+  const rows=metricStep?`${d.metrics.nps?`<h3>NPS</h3><p class="small">${esc(d.metricQuestions.nps)}</p>${d.departments.map(dep=>`<div class="field"><label class="flabel">${esc(dep)}</label>${scale('nps|'+dep,10)}</div>`).join('')}`:''}${d.metrics.csat?`<h3>Overall CSAT</h3><p class="small">${esc(d.metricQuestions.csat)}</p>${d.departments.map(dep=>`<div class="field"><label class="flabel">${esc(dep)}</label>${scale('csat|'+dep,5)}</div>`).join('')}`:''}`:`<h2>${esc(themeName(s.theme))}</h2><p class="small">${esc(fillText(s.qs[0].text))}</p>${d.departments.map(dep=>`<div class="field"><label class="flabel">${esc(dep)}</label>${scale(s.theme+'|'+dep,5)}</div>`).join('')}<div class="field"><div class="flexsb"><label class="flabel" for="themeComment">Comments (optional)</label><button class="btn sec xs" data-a="structuredDraftComment" data-v="${s.theme}">${ic('spark','xs')} Draft with AI</button></div><textarea class="textarea" id="themeComment" data-in="structuredComment" data-v="${s.theme}" rows="3">${esc(r.comments[s.theme]||'')}</textarea><div class="hint">Review and edit the draft before submitting.</div></div>${r.pendingProbe?.theme===s.theme?`<div class="card ai"><h3>${ic('spark','sm')} Follow-up for ${esc(r.pendingProbe.department)}</h3><label class="flabel" for="structuredProbeAnswer">${esc(r.pendingProbe.text)}</label><textarea class="textarea" id="structuredProbeAnswer" data-in="structuredProbeAnswer" rows="3">${esc(r.pendingProbe.answer||'')}</textarea><div class="hint">Optional. You can skip this question.</div></div>`:''}`;
+  return `<div class="ph"><div><div class="eyebrow">Respondent view · prototype</div><h1>${esc(d.name)}</h1><div class="small muted">${r.step+1} of ${total}</div></div></div><div class="card" style="max-width:760px">${rows}<div class="acts"><button class="btn sec sm" data-a="structuredBack" ${r.step===0?'disabled':''}>Back</button>${r.pendingProbe?`<button class="btn sec sm" data-a="structuredProbeSkip">Skip follow-up</button>`:''}<button class="btn pri sm" data-a="structuredNext">${r.step===total-1?'Submit':'Next'}</button></div></div>`;
+}
+A.structuredRate=el=>{ S.srx.ratings[el.dataset.v]=el.dataset.score==='na'?'na':Number(el.dataset.score); rerender(); };
+IN.structuredComment=el=>{ S.srx.comments[el.dataset.v]=el.value; };
+A.structuredDraftComment=el=>{
+  const theme=el.dataset.v, r=S.srx;
+  const scores=S.draft.departments.map(dep=>({dep,score:r.ratings[theme+'|'+dep]})).filter(x=>typeof x.score==='number');
+  if(!scores.length) return toast('Select a rating for this theme first.');
+  const draft=`For ${themeName(theme).toLowerCase()}, I rated ${scores.map(x=>`${x.dep} ${x.score}/5`).join(', ')}. ${scores.some(x=>x.score<=2)?'I would like to explain what could improve.':scores.every(x=>x.score>=4)?'These ratings reflect a positive experience.':'I would like to add more context to these ratings.'}`;
+  r.comments[theme]=r.comments[theme]?.trim()?r.comments[theme].trim()+'\n'+draft:draft;
+  rerender(); $('#themeComment')?.focus();
+};
+IN.structuredProbeAnswer=el=>{ if(S.srx.pendingProbe) S.srx.pendingProbe.answer=el.value; };
+A.structuredProbeSkip=()=>{ S.srx.probes.push({...S.srx.pendingProbe,answer:'',skipped:true}); S.srx.pendingProbe=null; A.structuredAdvance(); };
+A.structuredBack=()=>{ if(S.srx.pendingProbe) S.srx.pendingProbe=null; else S.srx.step=Math.max(0,S.srx.step-1); rerender(); };
+A.structuredRestart=()=>{ S.srx=null; rerender(); };
+A.structuredNext=()=>{
+  const d=S.draft,r=S.srx, metricStep=r.step===d.sections.length;
+  if(r.pendingProbe){ r.probes.push({...r.pendingProbe}); r.pendingProbe=null; A.structuredAdvance(); return; }
+  const keys=metricStep?[...(d.metrics.nps?d.departments.map(dep=>'nps|'+dep):[]),...(d.metrics.csat?d.departments.map(dep=>'csat|'+dep):[])]:d.departments.map(dep=>d.sections[r.step].theme+'|'+dep);
+  if(keys.some(k=>r.ratings[k]==null)){ toast('Rate every department or choose N/A.'); return; }
+  if(!metricStep&&S.settings.aiFollow&&r.probes.length<2&&!r.probes.some(p=>p.theme===d.sections[r.step].theme)){
+    const section=d.sections[r.step],q=section.qs[0],comment=r.comments[section.theme]||'';
+    const dep=d.departments.find(dep=>typeof r.ratings[section.theme+'|'+dep]==='number'&&r.ratings[section.theme+'|'+dep]<=q.fu.trig);
+    const commentTrigger=q.fu.vague&&comment.trim()&&(/bad|poor|slow|late|issue|problem|not good/i.test(comment)||comment.trim().split(/\s+/).length<5);
+    if(q.fu.on&&(dep||commentTrigger)){r.pendingProbe={theme:section.theme,department:dep||d.departments[0],text:makeProbe(section.theme,comment,0),answer:''};rerender();return;}
+  }
+  A.structuredAdvance();
+};
+A.structuredAdvance=()=>{
+  const d=S.draft,r=S.srx;
+  const total=d.sections.length+(d.metrics.nps||d.metrics.csat?1:0);
+  if(r.step<total-1){r.step++;rerender();return;}
+  const themes={}; d.sections.forEach(s=>{themes[s.theme]=d.departments.map(dep=>r.ratings[s.theme+'|'+dep]).filter(v=>typeof v==='number');});
+  const c=personaContact('CT_B');
+  S.extraResponses.unshift({id:'R9'+String(S.extraResponses.length+1).padStart(4,'0'),q:CURQ,date:new Date(NOW),dept:d.dept,bu:d.bu,eng:d.eng,acc:c.acc,ctype:ACC[c.acc].type,contact:c.id,level:c.level,desig:c.desig,owner:me().name,stype:d.type,nps:null,csat:null,themes,departmentRatings:{...r.ratings},themeComments:{...r.comments},probes:[...r.probes],departments:[...d.departments],comment:Object.values(r.comments).find(Boolean)||null,sent:null,ctheme:d.sections[0]?.theme||'TIM',isNew:true});
+  r.done=true; rerender();
+};
 ROUTES.respond = function(){
+  if(S.draft?.structured) return structuredRespond();
   if(!S.rx) rxInit();
   const rx=S.rx, qs=rxQuestions(); const c=personaContact(rx.persona);
   const prog = rx.step==='welcome'?0: rx.step==='done'?100: Math.round((rx.i)/(qs.length+1)*100);
@@ -2084,7 +2045,7 @@ ROUTES.responses = function(){
   if(f.hasCase==='Yes') list=list.filter(r=>S.cases.some(c=>c.rid===r.id)||r.nps!=null&&r.nps<=6);
   const engs = [...new Set(allResponses().filter(r=>!me().scope||r.dept===me().scope).map(r=>r.eng))];
   return `
-  <div class="ph"><div><div class="eyebrow">Listen</div><h1>Responses</h1><div class="sub">${S.role==='lead'?'Identities are hidden for leadership; you see stakeholder level and account.':'Names are visible because the respondent is in your data scope.'}</div></div><div class="acts"><button class="btn sec sm" data-a="exportToast">${ic('download','sm')} Export</button></div></div>
+  <div class="ph"><div><h1>Responses</h1></div><div class="acts"><button class="btn sec sm" data-a="exportToast">${ic('download','sm')} Export</button></div></div>
   <div class="filters">
     <div class="f"><span class="flabel">Engagement</span>${sel('rSurvey',[['All','All engagements'],...engs.map(e=>[e,ENG[e].name])],f.survey)}</div>
     <div class="f"><span class="flabel">Score band</span>${sel('rBand',['All','Promoter','Passive','Detractor','CSAT ≤ 2'],f.band)}</div>
@@ -2139,7 +2100,7 @@ ROUTES.cases = function(){
   const view = S.casesView;
   const open = list.filter(c=>c.status!=='Closed'); const over=open.filter(c=>slaInfo(c).over).length;
   return `
-  <div class="ph"><div><div class="eyebrow">Act · closed loop</div><h1>Cases</h1><div class="sub">A case opens on overall NPS 0–${S.settings.caseNps} or CSAT 1–${S.settings.caseCsat}. Low theme ratings don't open cases.</div></div>
+  <div class="ph"><div><h1>Cases</h1></div>
   <div class="acts">${seg('casesView',[['board','Board'],['table','Table']],view)}</div></div>
   <div class="grid4" style="margin-bottom:16px">${tile('Open',open.length,'',mine?'assigned to you':'all owners','','flag')}${tile('Past SLA',over,'',over?'escalation in P2':'none','' ,'clock')}${tile('Acknowledged within SLA','94','%','last 90 days','up','check')}${tile('Median days to close','6.5','','target ≤ 10 business days','up','calendar')}</div>
   ${view==='board'?`<div class="board">${[['Open',['Open']],['In progress',['In progress']],['Closed',['Closed']]].map(([h,st])=>{const cs=list.filter(c=>st.includes(c.status));return `<div class="col"><h4>${h}<span>${cs.length}</span></h4>${cs.map(c=>caseCard(c)).join('')||'<div class="xsmall muted" style="padding:8px">—</div>'}</div>`}).join('')}</div>`:
@@ -2219,8 +2180,7 @@ ROUTES.insights = function(){
   const trendT = f.theme!=='All'?f.theme:(worst?worst.t:'TIM');
   const tr = QUARTERS.map((q,i)=>{ const L=filterR({q:i,bu:f.bu}).filter(r=>r.comment&&tagsOf(r).theme===trendT); return {neg:L.filter(r=>tagsOf(r).sent==='neg').length,pos:L.filter(r=>tagsOf(r).sent==='pos').length}; });
   return `
-  <div class="ph"><div><div class="eyebrow">Listen · text analytics</div><h1>Text insights</h1><div class="sub">Tagged by theme. Personal data is masked before any AI processing.</div></div>
-  <div class="acts">${me().scope?`<span class="scope">${ic('shield','sm')} Scope: ${esc(DEPT[me().scope].bu)} · ${esc(DEPT[me().scope].name)}</span>`:''}</div></div>
+  <div class="ph"><div><h1>Text insights</h1></div></div>
   <div class="filters">
     <div class="f"><span class="flabel">Period</span>${sel('insQ',[...QUARTERS.map((q,i)=>[i,q]),['all','All quarters']],f.q)}</div>
     ${me().scope?'':`<div class="f"><span class="flabel">Business</span>${sel('insBu',['All','IT','BPS'],f.bu)}</div>`}
@@ -2229,8 +2189,6 @@ ROUTES.insights = function(){
     <div class="f" style="flex:1;min-width:220px"><span class="flabel">Search comments</span><div class="search" style="max-width:none"><span>${ic('search','sm')}</span><input data-in="insSearch" value="${esc(f.search)}" placeholder="e.g. month-end, vendor, GST" style="height:36px"></div></div>
   </div>
   <div class="grid4" style="margin-bottom:16px">${tile('Comments',withC.length,'',`${probes} include AI follow-up answers`,'','chat')}${tile('Sentiment index',sc.idx==null?'—':sign(sc.idx),'',`${sc.pos} positive · ${sc.neg} negative`,'','target')}${tile('Top issue',worst?themeName(worst.t).split(' ')[0]:'—','',worst?`${worst.neg} negative mentions`:'', 'down','alert')}${tile('Top strength',best?themeName(best.t).split(' ')[0]:'—','',best?`${best.pos} positive mentions`:'','up','check')}</div>
-  <div class="card ai mb12" style="margin-bottom:16px"><h3>${ic('spark','sm')} AI summary <span class="meta">${f.q==='all'?'all quarters':QUARTERS[f.q]} · statements cite verbatims · figures from the metrics engine</span></h3>
-    <p class="small" style="line-height:1.75;margin:0">${worst?`<b>${esc(themeName(worst.t))}</b> drives most dissatisfaction: ${worst.neg} negative comments${worst.prevN?`, ${worst.n>=worst.prevN?'up':'down'} from ${worst.prevN} mentions last quarter`:''} <span class="cite" data-a="cite" data-v="${worst.t}|neg">${worst.neg} quotes</span>. `:''}${worst&&worst.t==='TIM'?`Month-end and vendor-master turnaround recur in AI follow-up answers <span class="cite" data-a="citeSearch" data-v="month">month-end</span> <span class="cite" data-a="citeSearch" data-v="vendor">vendor</span>. `:''}${best?`Clients consistently praise <b>${esc(themeName(best.t))}</b> <span class="cite" data-a="cite" data-v="${best.t}|pos">${best.pos} quotes</span>.`:''}</p></div>
   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start">
     <div class="stack">
       <div class="card"><h3>Themes × sentiment <span class="meta">click a theme to filter</span></h3>
@@ -2238,7 +2196,6 @@ ROUTES.insights = function(){
         ${rows.map(x=>`<tr class="click" data-a="insPickTheme" data-v="${x.t}" ${f.theme===x.t?'style="background:var(--surface-hover)"':''}><td><b class="small">${esc(themeName(x.t))}</b></td><td class="r tnum">${x.n}</td><td><div class="stackbar"><span class="sb-neg" style="width:${x.neg/x.n*100}%" title="Negative ${x.neg}"></span><span class="sb-neu" style="width:${(x.neu+x.mix)/x.n*100}%" title="Neutral/mixed ${x.neu+x.mix}"></span><span class="sb-pos" style="width:${x.pos/x.n*100}%" title="Positive ${x.pos}"></span></div></td><td class="r tnum"><b>${sign(x.idx)}</b></td><td class="r tnum small">${f.q==='all'?'—':(x.n-x.prevN>=0?'▲ ':'▼ ')+Math.abs(x.n-x.prevN)}</td></tr>`).join('')}</tbody></table>
         <div class="legend mt12"><span><i style="background:var(--s1-face)"></i>Negative</span><span><i style="background:var(--surface-9)"></i>Neutral / mixed</span><span><i style="background:var(--s4-face)"></i>Positive</span></div></div>
       <div class="card"><h3>${esc(themeName(trendT))}: mentions by quarter</h3>${lineChart([{vals:tr.map(x=>x.neg),color:'var(--s1-face)'},{vals:tr.map(x=>x.pos),color:'var(--s4-face)'}],QLAB,{min:0,label:'mentions trend'})}<div class="legend"><span><i style="background:var(--s1-face)"></i>Negative</span><span><i style="background:var(--s4-face)"></i>Positive</span></div></div>
-      <div class="card"><h3>Coming next ${pillPhase('P2')}</h3><ul class="checklist small"><li><span class="muted">${ic('spark','sm')}</span><span><b>Emerging topics</b>: clusters outside the taxonomy, e.g. "GST credit mismatch", proposed as new sub-themes.</span></li><li><span class="muted">${ic('chart','sm')}</span><span><b>Driver analysis</b>: which themes move NPS most, with method and sample size.</span></li><li><span class="muted">${ic('chat','sm')}</span><span><b>Ask AI</b>: plain-language questions over feedback in your scope, answered with cited verbatims.</span></li></ul></div>
     </div>
     <div class="card"><h3>Verbatims <span class="meta">${vb.length} shown${f.theme!=='All'||f.sent!=='All'||f.search?` · <a data-a="insClear">clear filters</a>`:''}</span></h3>
       <div class="stack" style="gap:10px;max-height:1060px;overflow:auto;padding-right:4px">${vb.slice(0,40).map(r=>commentCard(r,{probe:true,fix:S.role!=='lead',q:f.search})).join('')||'<div class="empty">No comments match.</div>'}</div></div>
@@ -2259,6 +2216,8 @@ const CUTS = {acc:['Account',r=>ACC[r.acc].name],dept:['Department',r=>DEPT[r.de
 function dashEff(){ const d=S.dash, sc=me().scope; return sc?{...d,bu:DEPT[sc].bu,dept:sc}:d; }
 function dashF(q){ const d=dashEff(); return {q, bu:d.bu, dept:d.dept, ctype:d.ctype, acc:d.acc, stype:d.stype, owner:d.owner}; }
 ROUTES.dashboard = function(){
+  const tabs=`<div class="tabs mb12"><button data-a="dashTab" data-v="overview" ${S.dashTab==='overview'?'aria-current="page"':''}>Overview</button><button data-a="dashTab" data-v="insights" ${S.dashTab==='insights'?'aria-current="page"':''}>Text insights</button></div>`;
+  if(S.dashTab==='insights') return `<div class="dash">${tabs}${ROUTES.insights()}</div>`;
   const d=dashEff(); const sc=me().scope;
   const cur = filterR(dashF(d.q)), prev = d.q>0?filterR(dashF(d.q-1)):[];
   const n1=calcNps(cur), n0=calcNps(prev), c1=calcCsat(cur), c0=calcCsat(prev), s1=calcSent(cur), s0=calcSent(prev);
@@ -2278,15 +2237,10 @@ ROUTES.dashboard = function(){
   const [cutL,cutF] = CUTS[d.cut]; const groups={}; cur.forEach(r=>{ const k=cutF(r); (groups[k]=groups[k]||[]).push(r); });
   const cutRows = Object.entries(groups).map(([k,L])=>({k,v:metric(L,d.metric),n:metricN(L,d.metric)})).sort((a,b)=>{ const sa=shown(a.v,a.n), sb=shown(b.v,b.n); if(sa!==sb) return sa?-1:1; return (b.v??-999)-(a.v??-999); });
   const mx = d.metric==='nps'||d.metric==='sent'?200:d.metric==='csat'?100:5;
-  // attention
-  const att = ACCOUNTS.map(a=>{ const A1=calcNps(cur.filter(r=>r.acc===a.id)), A0=calcNps(prev.filter(r=>r.acc===a.id)); return {a,v:A1.score,n:A1.n,delta:(A1.score!=null&&A0.score!=null&&A1.n>=minN()&&A0.n>=minN())?A1.score-A0.score:null, oc:openCases.filter(c=>c.acc===a.id&&slaInfo(c).over).length}; }).filter(x=>x.delta!=null&&(x.delta<=-8||x.oc)).sort((a,b)=>a.delta-b.delta).slice(0,3);
-  const low = heat.flatMap(h=>h.cells.filter(c=>shown(c.pct,c.n)).map(c=>({...c,dept:h.x}))).sort((a,b)=>a.pct-b.pct)[0];
-  const lowNeg = low?cur.filter(r=>r.dept===low.dept.id && r.comment && tagsOf(r).theme===low.t && tagsOf(r).sent==='neg').length:0;
-  const hiDept = heat.filter(h=>shown(h.np.score,h.np.n)).sort((a,b)=>b.np.score-a.np.score)[0];
   const deptOpts = DEPTS.filter(x=>d.bu==='All'||x.bu===d.bu).map(x=>[x.id,x.name]);
-  return `<div class="dash">
-  <div class="ph"><div><div class="eyebrow">${S.role==='lead'?'Leadership':S.role==='admin'?'CX programme':'My department'} · consolidated view</div><h1>${sc?esc(DEPT[sc].name)+' — client satisfaction':'Group client satisfaction'}</h1><div class="sub">Scores under five answers are flagged as small samples; comparisons need five in each period.</div></div>
-  <div class="acts">${sc?`<span class="scope">${ic('shield','sm')} Data scope: ${esc(DEPT[sc].bu)} · ${esc(DEPT[sc].name)}</span>`:`<span class="scope">${ic('shield','sm')} Data scope: Group-wide</span>`}<button class="btn sec sm" data-a="methodology">${ic('book','sm')} Methodology</button><button class="btn sec sm" data-a="exportToast">${ic('download','sm')} Export</button></div></div>
+  return `<div class="dash">${tabs}
+  <div class="ph"><div><h1>${sc?esc(DEPT[sc].name)+' — client satisfaction':'Group client satisfaction'}</h1></div>
+  <div class="acts"><button class="btn sec sm" data-a="methodology">${ic('book','sm')} Methodology</button><button class="btn sec sm" data-a="exportToast">${ic('download','sm')} Export</button></div></div>
   <div class="filters">
     <div class="f"><span class="flabel">Period</span>${sel('dQ',QUARTERS.map((q,i)=>[i,q]),d.q)}</div>
     <div class="f"><span class="flabel">Business</span>${sel('dBu',['All','IT','BPS'],d.bu, sc?'disabled':'')}</div>
@@ -2314,15 +2268,10 @@ ROUTES.dashboard = function(){
     </div>
     <div class="stack">
       <div class="card"><h3>NPS trend <span class="meta">current filters</span></h3>${lineChart([{vals:trend,color:'var(--catA)'}],QLAB,{target:sc?20:30,label:'NPS by quarter'})}</div>
-      <div class="card ai"><h3>${ic('spark','sm')} Executive summary</h3><p class="small" style="line-height:1.7;margin:0">NPS is <b>${shown(n1.score,n1.n)?sign(n1.score):'not reportable'}</b> for ${QUARTERS[d.q]}${n0.score!=null&&n1.score!=null&&n0.n>=5&&n1.n>=5?`, ${n1.score>=n0.score?'up':'down'} ${Math.abs(n1.score-n0.score)} on last quarter`:''}. ${low?`The main risk is <b>${esc(low.dept.name)} · ${esc(themeName(low.t))}</b> at ${low.mean.toFixed(2)}/5 <span class="cite" data-a="cite" data-v="${low.t}|neg">${lowNeg} quotes</span>. `:''}${hiDept&&!sc?`${esc(hiDept.x.name)} leads on NPS (${sign(hiDept.np.score)}). `:''}${att.length?`${esc(att[0].a.name)} needs attention (NPS ${sign(att[0].v)}, ${att[0].delta} vs last quarter).`:''}</p><div class="xsmall muted mt8">Numbers come from the metrics engine; the model only writes the sentences.</div></div>
+      <div class="card"><h3>Cut by <span class="meta">pooled responses · latest NPS per contact (A3)</span></h3>
+        <div class="row mb12" style="gap:10px"><div><span class="flabel">Dimension</span>${sel('dCut',Object.entries(CUTS).map(([k,v])=>[k,v[0]]),d.cut)}</div><div><span class="flabel">Metric</span>${sel('dMetric',[['nps','NPS'],['csat','CSAT %'],['sent','Sentiment index'],...HEAT_THEMES.map(t=>[t,themeName(t)])],d.metric)}</div></div>
+        <div class="bars">${cutRows.slice(0,12).map(x=>barRow(x.k,x.v,x.n,mx,'',d.metric==='nps'?'var(--catA)':d.metric==='csat'?'var(--catB)':'var(--catC)')).join('')||'<div class="empty">No data for these filters.</div>'}</div></div>
     </div>
-  </div>
-  <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:18px">
-    <div class="card"><h3>Cut by <span class="meta">pooled responses · latest NPS per contact (A3)</span></h3>
-      <div class="row mb12" style="gap:10px"><div><span class="flabel">Dimension</span>${sel('dCut',Object.entries(CUTS).map(([k,v])=>[k,v[0]]),d.cut)}</div><div><span class="flabel">Metric</span>${sel('dMetric',[['nps','NPS'],['csat','CSAT %'],['sent','Sentiment index'],...HEAT_THEMES.map(t=>[t,themeName(t)])],d.metric)}</div></div>
-      <div class="bars">${cutRows.slice(0,12).map(x=>barRow(x.k,x.v,x.n,mx,'',d.metric==='nps'?'var(--catA)':d.metric==='csat'?'var(--catB)':'var(--catC)')).join('')||'<div class="empty">No data for these filters.</div>'}</div></div>
-    <div class="card"><h3>${ic('alert','sm')} Accounts needing attention</h3>${att.length?`<ul class="list-plain">${att.map(x=>`<li style="cursor:pointer" data-a="dPickAcc" data-v="${x.a.id}"><span class="pill s1">${sign(x.delta)}</span><div style="flex:1"><b class="small">${esc(x.a.name)}</b><div class="xsmall muted">NPS ${sign(x.v)} · n ${x.n}${x.oc?` · ${x.oc} overdue case${x.oc>1?'s':''}`:''}</div></div>${ic('chevron','sm')}</li>`).join('')}</ul>`:'<div class="small muted">No account dropped 8+ points with enough responses.</div>'}
-      <hr class="sep"><div class="small muted">Drill-down follows your permissions: ${S.role==='lead'?'leadership can view named responses within its scope.':'you can open individual responses in your scope.'}</div></div>
   </div></div>`;
 };
 CH.dQ=el=>{S.dash.q=Number(el.value);rerender();}; CH.dBu=el=>{S.dash.bu=el.value;S.dash.dept='All';rerender();}; CH.dDept=el=>{S.dash.dept=el.value;rerender();};

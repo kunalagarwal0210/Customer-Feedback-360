@@ -1,5 +1,87 @@
 # Project handoff — 18 December 2026
 
+## Pilot PRD draft
+
+[`Feedback Pulse PRD Pilot.md`](../Feedback%20Pulse%20PRD%20Pilot.md) is a new,
+build-focused draft based on the simplified prototype and the user's
+latest instruction to move the wider v2 programme to the next phase. It defines
+the four-page pilot, survey-to-results workflow, metric/case acceptance checks,
+prototype-to-build gaps and explicit proposed assumptions. It does not replace
+the older v2 PRD for later-phase backlog, revise GitHub issues or claim the
+prototype's simulated services are production-ready. Confirm its proposed pilot
+access, delivery, AI and numeric-only case scope before treating it as an approved
+implementation baseline. The wider GitHub specification/tickets need rescoping to
+the PIL IDs before implementation.
+
+## Prototype simplification (latest session, branch `feat/prototype-declutter`)
+
+The user rejected a full v2 rebuild (parked, unpushed, on `feat/v2-prototype-rework`;
+do not delete without asking). The simplified work is on
+`feat/prototype-declutter` in `Feedback Pulse prototype.html`. Direction: far less
+text, no explanatory boxes, no tags or requirement IDs, popups for data entry.
+Check Git/PR status before assuming this branch is merged.
+
+Done so far:
+- **Create a survey:** only Create with AI and From a template remain, displayed as
+  two large tiles. The AI popup has setup, checkbox selection of themes and optional
+  overall measures, then a prompt. Department selection in setup uses checkboxes.
+- **Builder:** theme cards sit beside restored Assistant and Question tabs. Owners
+  can edit question wording and configure/simulate AI follow-up probes. The fixed
+  one-rating-per-theme form remains. Department editing uses checkboxes. The
+  Draft/v1/AI pills, per-question tags and theme descriptions are removed.
+  "Continue to audience" has no validation popup.
+- **Audience:** Business (WLL, WCL, WCL LR, WCL KSA, WUSA, WOLP, Sintex), Location
+  (Anjar, Vapi, Mumbai, LR, KSA, USA, Kalol) and Department (Proc, GL, AP, AR,
+  Treasury, Payroll) filters. The recipient list below comes from a seeded
+  `RESPONDENTS` array, and Continue to schedule goes on. Sample data only, so
+  combinations with no match show an empty list.
+- **Schedule crash fixed:** `currentRules()` now guards a missing segment.
+- **Schedule simplified:** timing, channels and preview are now three popups. Recurring
+  uses frequency plus one first date/time; wave controls and the reminders section
+  are gone. Channels are Email, WhatsApp and Unique link. Preview uses the filtered
+  Audience recipient count, then sends or schedules directly.
+- **Multi-department survey form:** AI creation now has setup (including multiple
+  departments), theme and optional NPS/CSAT selection, then the prompt. The draft
+  contains one editable rating question per theme, a 1–5/N/A row per selected
+  department, and a comment box under each theme. The respondent preview follows
+  the same structure, then asks selected NPS/CSAT measures per department. Template,
+  copy and blank routes now use this fixed form structure too. Submitted prototype
+  responses retain department ratings, theme comments and optional probe answers in
+  memory. The respondent can click Draft with AI under a theme comment to insert an
+  editable, rating-based suggestion. This is deterministic prototype text, not a
+  model call. Enabled follow-ups appear after a trigger with a two-probe survey cap.
+  Existing report
+  and case screens still use the older single-department model; reconcile them later.
+- **Dashboard navigation:** Dashboard is the home route. Text insights is now a
+  Dashboard tab, with no separate sidebar link. Executive summary no longer names
+  an account needing attention; the Accounts needing attention card is removed.
+  Text insights no longer has AI summary or Coming next. Sidebar links for
+  Templates, Theme library, Accounts & segments, Survey calendar, Respondent view
+  and Collapse are removed. The standalone prototype pages remain in the HTML
+  for now, but are no longer in the main navigation.
+- **Main page headers:** Dashboard (both Overview and Text insights), Surveys,
+  Responses and Cases now show only their title and relevant action buttons.
+  Eyebrow labels, descriptive subheaders and scope badges were removed from these
+  headers. Scope rules and filters remain in force.
+- **Dashboard layout:** Executive summary is removed. The Cut by visual now sits
+  directly under NPS trend in the right column, filling the gap beside the
+  department-by-theme visual.
+
+Next: confirm the pilot PRD's proposed delivery, access, AI and case scope; rescope
+the older v2 implementation tickets to the pilot before building from them.
+Responses, Cases and other later pages still contain older single-department data
+and text-heavy content; the pilot build must reconcile those models.
+
+Not verified: no live browser check was completed; the user chose to do visual
+review themselves and accepted the latest dashboard layout. JavaScript syntax
+and `git diff --check` passed before this handoff update. Verify desktop, mobile,
+keyboard and both themes before treating the prototype as fully checked. This
+session's changes are not covered by the older reconciliation notes below.
+
+Housekeeping: Git Bash often fails with a transient "add_item" fork error, so retry
+the command. The user wants simple English. Git `.superpowers/` and
+`docs/superpowers/` are untracked scratch/foundation files, so never `git add -A`.
+
 ## Latest change-request review
 
 The editable `Feedback Pulse PRD v2.0.md` now includes confirmed 18 December
